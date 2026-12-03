@@ -65,7 +65,7 @@ b { font-weight: 700; }
 
 /* --- diapos de code commenté --- */
 .code-slide { display: grid; grid-template-columns: 820px 1fr; gap: 34px; height: 650px; }
-.code { background: #0f172a; border-radius: 16px; padding: 22px 0; font-family: "Fragment", monospace; font-size: 17.5px; line-height: 1.55; color: #cbd5e1; overflow: hidden; box-shadow: 0 20px 44px -26px #0f172a; align-self: start; }
+.code { background: #0f172a; border-radius: 16px; padding: 20px 0; font-family: "Fragment", monospace; font-size: 17.5px; line-height: 1.5; color: #cbd5e1; overflow: hidden; box-shadow: 0 20px 44px -26px #0f172a; align-self: start; }
 .code .fichier { padding: 0 24px 14px; margin-bottom: 10px; border-bottom: 1px solid #1e293b; font-size: 14px; color: #64748b; display: flex; gap: 8px; align-items: center; }
 .code .fichier i { width: 10px; height: 10px; border-radius: 50%; background: #334155; display: inline-block; }
 .ligne { display: grid; grid-template-columns: 46px 1fr; padding: 1px 20px 1px 0; border-left: 3px solid transparent; transition: opacity .35s, background .35s, border-color .35s; }
@@ -76,9 +76,9 @@ b { font-weight: 700; }
 .code .k { color: #c4b5fd; } .code .f { color: #7dd3fc; } .code .n { color: #6ee7b7; } .code .s { color: #f9a8d4; } .code .cm { color: #64748b; font-style: italic; }
 
 .droite { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.illu { background: var(--carte); border: 1px solid var(--bord); border-radius: 16px; height: 360px; box-shadow: 0 12px 32px -22px #1b2a5540; }
+.illu { background: var(--carte); border: 1px solid var(--bord); border-radius: 16px; height: 350px; box-shadow: 0 12px 32px -22px #1b2a5540; }
 .illu svg { width: 100%; height: 100%; display: block; }
-.explic { background: var(--carte); border: 1px solid var(--bord); border-left: 4px solid var(--indigo); border-radius: 12px; padding: 18px 22px; min-height: 212px; transition: opacity .25s; }
+.explic { background: var(--carte); border: 1px solid var(--bord); border-left: 4px solid var(--indigo); border-radius: 12px; padding: 16px 22px; min-height: 200px; transition: opacity .25s; }
 .explic.change { opacity: 0; }
 .explic .pas { font-family: "Fragment", monospace; font-size: 13px; color: var(--indigo); letter-spacing: .08em; margin-bottom: 6px; }
 .explic h3 { font-size: 23px; margin-bottom: 6px; }
@@ -87,6 +87,14 @@ b { font-weight: 700; }
 .points { display: flex; gap: 6px; margin-top: 2px; }
 .points span { width: 22px; height: 4px; border-radius: 2px; background: var(--bord); transition: background .3s; }
 .points span.fait { background: var(--indigo); }
+.gauche { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.cours { padding: 0 6px; display: flex; gap: 12px; align-items: baseline; opacity: 0; transform: translateY(8px); transition: opacity .4s var(--ease), transform .4s var(--ease); }
+.cours.visible { opacity: 1; transform: none; }
+.cours span { flex: none; font-family: "Fragment", monospace; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: var(--sarcelle); border-radius: 99px; padding: 4px 10px; }
+.cours p { font-size: 17px; line-height: 1.4; color: #0f5f58; }
+.vu-cours { margin-top: 22px; display: flex; gap: 12px; align-items: baseline; }
+.vu-cours span { flex: none; font-family: "Fragment", monospace; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: var(--sarcelle); border-radius: 99px; padding: 4px 10px; }
+.vu-cours p { font-size: 19px; color: #0f5f58; }
 
 /* animations SVG */
 svg .apparait { transform-box: fill-box; transform-origin: center; animation: apparait .55s var(--ease) both; }
@@ -146,6 +154,7 @@ aside.notes { display: none; }
       <p data-a style="--i:2">On place quelques <b>points de contrôle</b>.</p>
       <p data-a style="--i:3;margin-top:16px">La courbe part du premier, arrive au dernier, et se fait <b>attirer</b> par ceux du milieu sans les toucher.</p>
       <p class="gris petit" data-a style="--i:4;margin-top:20px">Pour trouver un point de la courbe, on coupe chaque segment au même pourcentage, puis on recommence sur le résultat. C'est l'algorithme de de Casteljau, animé à droite.</p>
+      <div class="vu-cours" data-a style="--i:5"><span>Vu en cours</span><p>P(t) = Σ Bᵢⁿ(t)·Pᵢ avec les polynômes de Bernstein ; de Casteljau, l'algorithme « triangulaire », pour calculer un point sans instabilité.</p></div>
     </div>
     <div class="carte" data-a style="--i:3;padding:10px"><svg id="intro-bezier" viewBox="0 0 640 440" style="width:100%;height:440px"></svg></div>
   </div>
@@ -160,6 +169,7 @@ aside.notes { display: none; }
       <p data-a style="--i:2">Une chaîne de <b>petits morceaux de courbe</b> collés bout à bout, sans cassure.</p>
       <p data-a style="--i:3;margin-top:16px">Quand on bouge un point, seuls <b>les morceaux autour</b> changent (en rose). Le reste ne bouge pas.</p>
       <p class="gris petit" data-a style="--i:4;margin-top:20px">Contrepartie : la courbe ne passe pas par ses points. On verra comment on corrige ça.</p>
+      <div class="vu-cours" data-a style="--i:5"><span>Vu en cours</span><p>Bézier est une méthode globale, la B-spline une méthode locale : chaque fonction de base a un support compact.</p></div>
     </div>
     <div class="carte" data-a style="--i:3;padding:10px"><svg id="intro-bspline" viewBox="0 0 640 440" style="width:100%;height:440px"></svg></div>
   </div>
@@ -169,6 +179,7 @@ aside.notes { display: none; }
 <section class="slide">
   <p class="etiquette" data-a>L'idée du projet</p>
   <p class="grand" data-a style="--i:1;max-width:1250px;margin-top:20px">Sans air, le vol d'un boulet est <em>exactement</em> une courbe de Bézier à 3 points.</p>
+  <div class="vu-cours" data-a style="--i:2"><span>Vu en cours</span><p>P''(t) est l'accélération de la courbe. Pour un boulet, P''(t) = g : la trajectoire est un polynôme de degré 2, donc une Bézier de degré 2.</p></div>
   <div class="deux" style="margin-top:60px;align-items:stretch">
     <div class="carte" data-a style="--i:2"><span class="pastille">sans frottement</span><h3>Une formule exacte</h3><p class="petit gris">On calcule 3 points de contrôle à partir de la vitesse du tir. La Bézier fait le reste.</p></div>
     <div class="carte" data-a style="--i:3"><span class="pastille">avec frottement</span><h3>On simule, puis on lisse</h3><p class="petit gris">Plus de formule : on fait avancer le boulet pas à pas, puis une B-spline relie les positions.</p></div>
@@ -750,6 +761,46 @@ func _process(delta: float) -> void:
 },
 };
 
+// Liens avec le cours « Courbes et surfaces », par bloc et par étape
+const COURS = {
+  vol: {
+    0: "P'(t) est la vitesse et P''(t) l'accélération. Pour un boulet, P''(t) = g est constant : P(t) est donc un polynôme de degré 2.",
+    3: "Courbe polynomiale P(t) = a₀ + a₁t + a₂t², avec ici a₀ = p₀, a₁ = v et a₂ = g/2.",
+  },
+  controle: {
+    0: "Bézier de degré n : P(t) = Σ Bᵢⁿ(t)·Pᵢ, avec les polynômes de Bernstein. Ici n = 2, donc 3 points.",
+    4: "La courbe passe par P0 et Pn, et elle est tangente au polygone de contrôle en ces deux points : P0P1 a la direction du tir.",
+    5: "Le cours calcule les points avec de Casteljau, plus stable. En degré 2, la formule de Bernstein reste stable et donne le même point.",
+    6: "P(t) est un barycentre des Pᵢ, de coefficients Bᵢ²(t) : (1−t)², 2t(1−t) et t².",
+    7: "Échantillonnage régulier (TP2) : N+1 valeurs tₖ = k/N, ici N = 60.",
+  },
+  simu: {
+    0: "Préférer des morceaux de degré 3 raccordés à un polynôme de haut degré (Lagrange) qui oscille.",
+    1: "P''(t) dépend maintenant de la vitesse P'(t) : ce n'est plus un polynôme.",
+  },
+  bspline: {
+    0: "B-spline de degré k = 3 à nœuds uniformes tᵢ = i. Son degré ne dépend pas du nombre de points.",
+    3: "Les 4 poids sont les 4 morceaux de B₀,₃(t), décalés (invariance par translation des nœuds uniformes). Par exemple (4−t)³/6 devient (1−t)³/6.",
+    4: "Partition de l'unité : Σ Bᵢ,ₖ(t) = 1.",
+    5: "Raccordement C² entre les morceaux : même position, même tangente, même accélération.",
+    6: "Une B-spline approxime ses points de contrôle, elle ne les interpole pas.",
+    7: "Le cours obtient ce passage avec un nœud de multiplicité k+1. Nous gardons des nœuds uniformes et répétons le point : même effet aux extrémités.",
+  },
+  boucle: {
+    0: "Spline périodique à nœuds uniformes (le cours montre un exemple de degré 2 à 5 points). Ici : degré 3, 6 points.",
+    5: "Support compact : chaque point n'agit que sur 4 morceaux. On peut en déplacer un sans casser la boucle.",
+  },
+  rail: {
+    0: "Les Bézier cubiques sont des courbes de Hermite, de tangentes 3·P0P1 et 3·P2P3.",
+    3: "Godot stocke la poignée P1 − P0. La tangente de Hermite vaut 3 fois la poignée.",
+    4: "Poignées opposées et de même longueur (−tangente, tangente) : raccordement C¹. Même direction seulement : G¹.",
+  },
+  recul: {
+    0: "Courbe de Hermite : P(t) = (t³ t² t 1)·M_h·G avec G = (P0, P1, T0, T1). Une Curve Godot enchaîne des morceaux de Hermite.",
+    1: "Ici les tangentes T0 et T1 valent 0 : chaque morceau devient 3t² − 2t³.",
+  },
+};
+
 // Curve Godot à tangentes nulles : interpolation d'Hermite = smoothstep entre deux points
 const lisse = u => u * u * (3 - 2 * u);
 const courbeRecul = x => x < .1 ? lisse(x / .1) : 1 - lisse((x - .1) / .9);
@@ -777,7 +828,8 @@ document.querySelectorAll(".code-diapo").forEach(s => {
   const lignes = b.code.split("\n").map((l, i) => `<div class="ligne" data-n="${i + 1}"><span class="num">${i + 1}</span><span class="txt">${colorer(l) || " "}</span></div>`).join("");
   s.insertAdjacentHTML("beforeend", `
     <div class="code-slide">
-      <div class="code" data-a style="--i:1"><div class="fichier"><i></i><i></i><i></i>&nbsp;${b.fichier}</div>${lignes}</div>
+      <div class="gauche"><div class="code" data-a style="--i:1"><div class="fichier"><i></i><i></i><i></i>&nbsp;${b.fichier}</div>${lignes}</div>
+        <div class="cours"><span>Vu en cours</span><p></p></div></div>
       <div class="droite">
         <div class="illu" data-a style="--i:2"><svg viewBox="0 0 640 440"><g class="fond"></g><g class="vivant"></g></svg></div>
         <div class="explic" data-a style="--i:3"><div class="pas"></div><h3></h3><p></p><div class="ex"></div></div>
@@ -802,6 +854,9 @@ function afficherEtape(s) {
     ex.classList.remove("change");
   }, 180);
   s.querySelectorAll(".points span").forEach((p, i) => p.classList.toggle("fait", i <= k));
+  const cours = (COURS[s.dataset.code] || {})[k], boite = s.querySelector(".cours");
+  boite.classList.toggle("visible", !!cours);
+  if (cours) boite.querySelector("p").textContent = cours;
   const fond = s.querySelector(".fond");
   fond.innerHTML = "";
   s.querySelector(".vivant").innerHTML = "";
