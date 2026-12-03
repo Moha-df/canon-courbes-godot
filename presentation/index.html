@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un canon, des courbes</title>
+<style>
+@font-face { font-family: "Bricolage"; src: url(fonts/bricolagegrotesque-500.woff2) format("woff2"); font-weight: 200 800; }
+@font-face { font-family: "Atkinson"; src: url(fonts/atkinsonhyperlegible-400.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Atkinson"; src: url(fonts/atkinsonhyperlegible-700.woff2) format("woff2"); font-weight: 700; }
+@font-face { font-family: "Fragment"; src: url(fonts/fragmentmono-400.woff2) format("woff2"); }
+
+:root {
+  --fond: #0c1322;
+  --surface: #141e35;
+  --ligne: #26324f;
+  --texte: #e9eef7;
+  --doux: #97a6c0;
+  --cyan: #6fe3f5;
+  --magenta: #ec4fa6;
+  --vert: #4fe08c;
+  --violet: #9488ff;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #070b15; overflow: hidden; }
+body { font-family: "Atkinson", Georgia, serif; color: var(--texte); }
+
+#scene { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; }
+.slide {
+  position: absolute; inset: 0; padding: 80px 110px;
+  background: radial-gradient(1200px 700px at 85% -10%, #18264a 0%, transparent 60%), var(--fond);
+  opacity: 0; visibility: hidden;
+  transform: translateX(60px) scale(.985);
+  transition: opacity .6s var(--ease), transform .8s var(--ease), visibility 0s .8s;
+  overflow: hidden;
+}
+.slide.passee { transform: translateX(-60px) scale(.985); }
+.slide.active { opacity: 1; visibility: visible; transform: none; transition: opacity .6s var(--ease), transform .8s var(--ease); }
+
+/* apparitions en cascade */
+.slide [data-a] { opacity: 0; transform: translateY(22px); }
+.slide.active [data-a] { animation: monte .8s var(--ease) both; animation-delay: calc(var(--i, 0) * 110ms + 150ms); }
+@keyframes monte { from { opacity: 0; transform: translateY(22px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* tracé des courbes SVG */
+.trace { stroke-dasharray: var(--l, 2000); stroke-dashoffset: var(--l, 2000); }
+.slide.active .trace { animation: trace 1.6s var(--ease) forwards; animation-delay: calc(var(--i, 0) * 110ms + 300ms); }
+@keyframes trace { to { stroke-dashoffset: 0; } }
+
+h1, h2, h3 { font-family: "Bricolage", sans-serif; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+h1 { font-size: 104px; font-weight: 800; }
+h2 { font-size: 58px; margin-bottom: 36px; }
+h3 { font-size: 30px; margin-bottom: 14px; font-weight: 600; }
+p, li { font-size: 28px; line-height: 1.45; }
+.doux { color: var(--doux); }
+.sur { font-family: "Fragment", monospace; font-size: 18px; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); margin-bottom: 18px; }
+ul { list-style: none; }
+li { padding-left: 34px; position: relative; margin-bottom: 14px; }
+li::before { content: ""; position: absolute; left: 4px; top: 16px; width: 14px; height: 3px; background: var(--cyan); border-radius: 2px; }
+b { color: #fff; }
+.c { color: var(--cyan); } .m { color: var(--magenta); } .v { color: var(--vert); } .vi { color: var(--violet); }
+
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+.deux.large { grid-template-columns: 1.25fr 1fr; }
+.carte { background: var(--surface); border: 1px solid var(--ligne); border-radius: 18px; padding: 30px 34px; }
+.img { width: 100%; border-radius: 14px; border: 1px solid var(--ligne); display: block; box-shadow: 0 30px 60px -30px #000; }
+.formule { font-family: "Fragment", monospace; font-size: 30px; background: var(--surface); border-left: 4px solid var(--cyan); border-radius: 8px; padding: 18px 26px; margin: 14px 0; white-space: nowrap; }
+.formule.m { border-color: var(--magenta); color: var(--texte); }
+.petit { font-size: 22px; }
+.pied { position: absolute; left: 110px; right: 110px; bottom: 38px; display: flex; justify-content: space-between; font-family: "Fragment", monospace; font-size: 15px; color: #5d6b88; letter-spacing: .08em; }
+
+pre { margin: 16px 0 20px; font-family: "Fragment", monospace; font-size: 21px; line-height: 1.55; background: #0a1020; border: 1px solid var(--ligne); border-radius: 16px; padding: 26px 30px; tab-size: 4; white-space: pre; overflow: hidden; }
+pre .k { color: var(--violet); } pre .f { color: var(--cyan); } pre .n { color: var(--vert); } pre .s { color: var(--magenta); } pre .cm { color: #5f6f8f; font-style: italic; }
+.fichier { font-family: "Fragment", monospace; font-size: 16px; color: var(--doux); margin-bottom: 10px; }
+
+/* titre */
+.titre { display: flex; flex-direction: column; justify-content: center; }
+.titre svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.boulet { offset-path: path("M 760 860 Q 1160 -240 1560 860"); offset-distance: 0%; }
+.slide.active .boulet { animation: vol 3.2s cubic-bezier(.45, 0, .55, 1) .6s infinite; }
+@keyframes vol { 0% { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+
+/* étapes en ligne */
+.etapes { display: flex; gap: 22px; margin-top: 10px; }
+.etape { flex: 1; background: var(--surface); border: 1px solid var(--ligne); border-radius: 16px; padding: 22px 24px; position: relative; }
+.etape .num { font-family: "Bricolage", sans-serif; font-size: 44px; font-weight: 800; color: var(--cyan); line-height: 1; margin-bottom: 8px; }
+.etape p { font-size: 23px; }
+
+#progres { position: fixed; left: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, var(--cyan), var(--violet)); transition: width .6s var(--ease); z-index: 10; }
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 38vh; overflow: auto; background: #0b1120f2; border-top: 1px solid var(--ligne); padding: 18px 28px 24px; font-size: 19px; line-height: 1.5; color: #d5deec; display: none; z-index: 20; }
+#notes.visible { display: block; }
+#notes strong { color: var(--cyan); }
+aside.notes { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide [data-a], .trace { transition: none !important; animation: none !important; opacity: 1; transform: none; stroke-dashoffset: 0; }
+}
+</style>
+</head>
+<body>
+<div id="scene">
+
+<!-- 1 -->
+<section class="slide titre">
+  <svg viewBox="0 0 1600 900">
+    <path class="trace" d="M 760 860 Q 1160 -240 1560 860" fill="none" stroke="#6fe3f5" stroke-width="3" style="--l:2200;opacity:.5"/>
+    <path d="M 760 860 L 1160 -240 L 1560 860" fill="none" stroke="#ffffff" stroke-opacity=".12" stroke-width="2"/>
+    <circle class="boulet" r="12" fill="#e9fbff" style="filter: drop-shadow(0 0 14px #6fe3f5)"/>
+  </svg>
+  <p class="sur" data-a style="--i:0">Modélisation de scènes numérisées · Oral</p>
+  <h1 data-a style="--i:1">Un canon,<br>des courbes.</h1>
+  <p class="doux" data-a style="--i:2;margin-top:28px">Trajectoires balistiques en Bézier et B-spline dans Godot 4.7</p>
+  <p class="doux petit" data-a style="--i:3">Mohamed Defranceschi · [Binôme]</p>
+  <aside class="notes"><strong>A :</strong> On présente un petit jeu de tir fait sous Godot. Le but : montrer que les courbes vues en cours servent directement dans un moteur de jeu, d'abord pour la trajectoire d'un boulet, puis pour trois autres choses.</aside>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <p class="sur" data-a>Le projet</p>
+  <h2 data-a style="--i:1">On vise, on voit la trajectoire, on tire.</h2>
+  <div class="deux large">
+    <img class="img" src="img/fps.png" alt="Vue du joueur" data-a style="--i:2">
+    <div>
+      <ul>
+        <li data-a style="--i:3">Vue à la première personne, canon à la main.</li>
+        <li data-a style="--i:4">L'aperçu en pointillés montre où le boulet va passer.</li>
+        <li data-a style="--i:5">Trois cibles tournent sur des boucles colorées.</li>
+        <li data-a style="--i:6">Touche <b>F</b> : on ajoute le frottement de l'air.</li>
+      </ul>
+      <p class="petit doux" data-a style="--i:7">Toute la scène est créée par le code, en GDScript.</p>
+    </div>
+  </div>
+  <aside class="notes"><strong>A :</strong> Montrer l'image. Le joueur vise avec la souris, l'aperçu en pointillés se met à jour en continu. On peut changer la vitesse à la molette et activer le frottement avec F. Les boucles colorées sont les chemins des cibles.</aside>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <p class="sur" data-a>Rappel</p>
+  <h2 data-a style="--i:1">Deux familles de courbes</h2>
+  <div class="deux">
+    <div class="carte" data-a style="--i:2">
+      <h3 class="c">Bézier</h3>
+      <svg viewBox="0 0 560 250" width="100%" height="250">
+        <polyline points="30,220 170,30 400,30 530,220" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>
+        <path class="trace" style="--l:800;--i:3" d="M30,220 C170,30 400,30 530,220" fill="none" stroke="#6fe3f5" stroke-width="4"/>
+        <g fill="#fff"><circle cx="30" cy="220" r="7"/><circle cx="170" cy="30" r="7"/><circle cx="400" cy="30" r="7"/><circle cx="530" cy="220" r="7"/></g>
+      </svg>
+      <p class="petit">Polynômes de Bernstein. Passe par le premier et le dernier point. Bouger un point modifie toute la courbe.</p>
+    </div>
+    <div class="carte" data-a style="--i:3">
+      <h3 class="m">B-spline cubique uniforme</h3>
+      <svg viewBox="0 0 560 250" width="100%" height="250" id="svg-bspline"></svg>
+      <p class="petit">Raccords C² entre segments. Chaque point n'influence que 4 segments. La courbe ne passe pas par les points.</p>
+    </div>
+  </div>
+  <aside class="notes"><strong>B :</strong> Bézier : la courbe est une combinaison des points pondérée par les polynômes de Bernstein. B-spline : une suite de petits segments cubiques qui se raccordent en C², avec un contrôle local. Ces deux propriétés vont décider de laquelle on utilise selon le cas.</aside>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <p class="sur" data-a>Sans frottement</p>
+  <h2 data-a style="--i:1">Un tir est exactement une Bézier quadratique</h2>
+  <div class="deux">
+    <div>
+      <p data-a style="--i:2">Sous la seule gravité, la position est un polynôme de degré 2 :</p>
+      <div class="formule" data-a style="--i:3">p(t) = p₀ + v·t + ½·g·t²</div>
+      <p data-a style="--i:4">On pose s = t / T, avec T la durée du vol. On identifie avec la Bézier :</p>
+      <div class="formule m" data-a style="--i:5">B(s) = (1−s)²P₀ + 2s(1−s)P₁ + s²P₂</div>
+      <div class="formule" data-a style="--i:6;font-size:26px">P₀ = p₀ &nbsp; P₁ = p₀ + v·T/2 &nbsp; P₂ = p₀ + v·T + ½·g·T²</div>
+    </div>
+    <div class="carte" data-a style="--i:4">
+      <svg viewBox="0 0 560 420" width="100%" height="420" id="svg-casteljau"></svg>
+      <p class="petit doux">Construction de de Casteljau : le point du boulet à l'instant s.</p>
+    </div>
+  </div>
+  <aside class="notes"><strong>B :</strong> C'est le point clé. En développant la Bézier, on retrouve p₀ + v·t + ½·g·t² à condition de choisir P₁ et P₂ comme ici. Donc trois points décrivent tout le tir, sans approximation. P₁ est le sommet du triangle : c'est là qu'irait le boulet sans gravité au milieu du vol. L'animation montre la construction de de Casteljau.</aside>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <p class="sur" data-a>Dans le jeu</p>
+  <h2 data-a style="--i:1">Durée du vol et aperçu</h2>
+  <div class="deux large">
+    <img class="img" src="img/bezier_cote.png" alt="Vue de côté, Bézier" data-a style="--i:2">
+    <div>
+      <p data-a style="--i:3">T vient de la hauteur : le boulet touche le sol quand</p>
+      <div class="formule" data-a style="--i:4;font-size:24px">y₀ + v<sub>y</sub>·T − ½·g·T² = 0</div>
+      <p data-a style="--i:5">On garde la racine positive :</p>
+      <div class="formule" data-a style="--i:6;font-size:24px">T = (v<sub>y</sub> + √(v<sub>y</sub>² + 2·g·y₀)) / g</div>
+      <p class="petit doux" data-a style="--i:7">Sur l'image (touche V) : le triangle blanc est le polygone de contrôle P₀ P₁ P₂.</p>
+    </div>
+  </div>
+  <aside class="notes"><strong>A :</strong> Pour placer P₂ il faut T. On résout l'équation du second degré sur la hauteur. La vue de côté du jeu montre le triangle de contrôle et la courbe en pointillés. Le boulet tiré suit bien la courbe.</aside>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <p class="sur" data-a>Code · bloc 1</p>
+  <h2 data-a style="--i:1">De la physique aux points de contrôle</h2>
+  <p class="fichier" data-a style="--i:2">scripts/courbes.gd · scripts/balistique.gd</p>
+<pre data-a style="--i:3"><code class="gd">static func controle_parabole(p0: Vector3, v: Vector3, g: Vector3, duree: float) -> Array[Vector3]:
+	var p1 := p0 + v * duree * 0.5
+	var p2 := p0 + v * duree + 0.5 * g * duree * duree
+	return [p0, p1, p2]
+
+static func bezier2(p0: Vector3, p1: Vector3, p2: Vector3, t: float) -> Vector3:
+	var u := 1.0 - t
+	return u * u * p0 + 2.0 * u * t * p1 + t * t * p2
+
+static func temps_de_vol(p0: Vector3, v: Vector3, y_sol: float) -> float:
+	var g := -G.y
+	var disc := v.y * v.y + 2.0 * g * (p0.y - y_sol)
+	return (v.y + sqrt(maxf(disc, 0.0))) / g</code></pre>
+  <aside class="notes"><strong>A :</strong> Trois fonctions courtes. controle_parabole applique directement les formules de P₁ et P₂. bezier2 évalue la courbe pour un s entre 0 et 1 ; l'aperçu l'appelle 60 fois pour dessiner les pointillés. temps_de_vol résout l'équation de la diapo précédente.</aside>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <p class="sur" data-a>Avec frottement</p>
+  <h2 data-a style="--i:1">Plus de formule : on simule, puis on lisse</h2>
+  <div class="deux large">
+    <div>
+      <div class="formule m" data-a style="--i:2">a = g − k·|v|·v</div>
+      <p class="petit" data-a style="--i:3">Le frottement freine le boulet, et d'autant plus qu'il va vite. Cette équation n'a pas de solution simple.</p>
+      <div class="etapes">
+        <div class="etape" data-a style="--i:4"><div class="num">1</div><p>On intègre le mouvement à 60 Hz.</p></div>
+        <div class="etape" data-a style="--i:5"><div class="num">2</div><p>On garde un point toutes les 0,2 s.</p></div>
+        <div class="etape" data-a style="--i:6"><div class="num">3</div><p>Ces points pilotent une <span style="white-space:nowrap">B-spline</span> cubique.</p></div>
+      </div>
+    </div>
+    <img class="img" src="img/frottement_cote.png" alt="Vue de côté, frottement" data-a style="--i:4">
+  </div>
+  <p class="petit doux" data-a style="--i:7;margin-top:26px">En gris clair, la parabole sans frottement : le vrai tir monte moins haut et retombe plus court.</p>
+  <aside class="notes"><strong>B :</strong> Avec l'air, l'accélération dépend de la vitesse : pas de polynôme, donc plus de Bézier exacte. On simule avec le même pas que le moteur physique, on garde une quinzaine de points, et la B-spline donne une courbe lisse à partir de ces points. On voit la différence avec la parabole fantôme.</aside>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <p class="sur" data-a>Code · bloc 2</p>
+  <h2 data-a style="--i:1">La B-spline cubique uniforme</h2>
+  <p class="fichier" data-a style="--i:2">scripts/courbes.gd</p>
+<pre data-a style="--i:3"><code class="gd">static func bspline_segment(a: Vector3, b: Vector3, c: Vector3, d: Vector3, t: float) -> Vector3:
+	var t2 := t * t
+	var t3 := t2 * t
+	var u := 1.0 - t
+	return (u * u * u * a
+		+ (3.0 * t3 - 6.0 * t2 + 4.0) * b
+		+ (-3.0 * t3 + 3.0 * t2 + 3.0 * t + 1.0) * c
+		+ t3 * d) / 6.0
+
+# Répète trois fois les extrémités : la courbe passe alors par le premier et le dernier point.
+static func serrer(pts: PackedVector3Array) -> Array[Vector3]:
+	var res: Array[Vector3] = [pts[0], pts[0]]
+	for p in pts:
+		res.append(p)
+	res.append(pts[pts.size() - 1])
+	res.append(pts[pts.size() - 1])
+	return res</code></pre>
+  <aside class="notes"><strong>B :</strong> Un segment utilise 4 points consécutifs et les 4 fonctions de base de la B-spline uniforme ; leur somme vaut toujours 1. Problème : une B-spline ne passe pas par ses points, l'aperçu ne partirait pas du canon. On répète donc le premier et le dernier point trois fois, ce qui force la courbe à y passer.</aside>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <p class="sur" data-a>Code · bloc 3</p>
+  <h2 data-a style="--i:1">Le boulet suit la même physique</h2>
+  <p class="fichier" data-a style="--i:2">scripts/boulet.gd</p>
+<pre data-a style="--i:3"><code class="gd">func _physics_process(delta: float) -> void:
+	var depart := global_position
+	var a := Balistique.acceleration(vitesse, frottement)
+	var arrivee := depart + vitesse * delta + 0.5 * a * delta * delta
+	vitesse += a * delta
+
+	# Rayon entre deux positions : pas de boulet qui traverse une cible fine
+	var requete := PhysicsRayQueryParameters3D.create(depart, arrivee, 1)
+	var impact := get_world_3d().direct_space_state.intersect_ray(requete)
+	if impact:
+		_toucher(impact.position, impact.collider)
+		return
+	global_position = arrivee</code></pre>
+  <p class="petit doux" data-a style="--i:4;margin-top:20px">Sans frottement, a est constante et ce pas est exact : le boulet tombe pile sur la Bézier.</p>
+  <aside class="notes"><strong>A :</strong> À chaque image physique, on avance le boulet avec la formule p + v·dt + ½·a·dt². Quand a est constante, c'est exact, donc le boulet reste sur la Bézier de l'aperçu. On lance un rayon entre l'ancienne et la nouvelle position pour ne jamais traverser une cible à grande vitesse.</aside>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <p class="sur" data-a>Autre usage · 1</p>
+  <h2 data-a style="--i:1">Des cibles sur des B-splines fermées</h2>
+  <div class="deux">
+    <div>
+      <p data-a style="--i:2">Pour boucler, on prend les indices modulo n : le dernier segment réutilise les premiers points.</p>
+<pre data-a style="--i:3;font-size:19px"><code class="gd">var i := int(floor(s))
+var t := s - i
+return bspline_segment(pts[i % n], pts[(i + 1) % n],
+	pts[(i + 2) % n], pts[(i + 3) % n], t)</code></pre>
+      <p class="petit doux" data-a style="--i:4">La courbe est C² partout, même au raccord : pas d'à-coup dans le mouvement.</p>
+    </div>
+    <div class="carte" data-a style="--i:3">
+      <svg viewBox="0 0 560 420" width="100%" height="420" id="svg-boucle"></svg>
+    </div>
+  </div>
+  <aside class="notes"><strong>B :</strong> Chaque cible avance sur une B-spline fermée. Le paramètre s grandit avec le temps ; sa partie entière choisit le segment, sa partie décimale donne t. Le modulo referme la boucle. Le contrôle local permet de déplacer un point sans casser le reste du chemin.</aside>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <p class="sur" data-a>Autre usage · 2</p>
+  <h2 data-a style="--i:1">Une caméra sur rail</h2>
+  <div class="deux large">
+    <img class="img" src="img/rail.png" alt="Vue depuis la caméra sur rail" data-a style="--i:2">
+    <div>
+      <p data-a style="--i:3"><b>Path3D</b> contient une <b>Curve3D</b> : une suite de Bézier cubiques avec des poignées.</p>
+      <p data-a style="--i:4">Pour approcher un cercle de rayon R avec n arcs, la poignée mesure :</p>
+      <div class="formule" data-a style="--i:5;font-size:26px">h = 4/3 · tan(π / 2n) · R</div>
+      <p class="petit" data-a style="--i:6">Le même chemin sert à extruder le rail vert avec un <b>CSGPolygon3D</b>.</p>
+    </div>
+  </div>
+  <aside class="notes"><strong>A :</strong> Touche C. La caméra est accrochée à un PathFollow3D qui avance sur la courbe. On calcule les poignées avec la formule classique d'approximation d'un arc de cercle par une Bézier cubique. Le rail vert est un profil rectangulaire extrudé le long du même chemin.</aside>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <p class="sur" data-a>Autre usage · 3</p>
+  <h2 data-a style="--i:1">Une courbe d'animation pour le recul</h2>
+  <div class="deux">
+    <div>
+      <p data-a style="--i:2">Une <b>Curve</b> Godot est une courbe 1D d'Hermite : x le temps, y le recul.</p>
+<pre data-a style="--i:3;font-size:19px"><code class="gd">_recul.add_point(Vector2(0.0, 0.0))
+_recul.add_point(Vector2(0.1, 1.0))
+_recul.add_point(Vector2(1.0, 0.0))
+
+_tube.position.z = _recul.sample(_t_recul) * 0.3</code></pre>
+      <p class="petit doux" data-a style="--i:4">Montée rapide, retour amorti. On change la sensation du tir sans toucher au code, juste en bougeant les points.</p>
+    </div>
+    <div class="carte" data-a style="--i:3">
+      <svg viewBox="0 0 560 420" width="100%" height="420" id="svg-recul"></svg>
+    </div>
+  </div>
+  <aside class="notes"><strong>B :</strong> Dernier usage : une courbe qui ne décrit pas une position dans l'espace, mais une valeur dans le temps. Le canon recule vite puis revient doucement. C'est le même principe que les courbes d'easing en animation.</aside>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <p class="sur" data-a>Bilan</p>
+  <h2 data-a style="--i:1">Ce qu'on retient, ce qu'on améliorerait</h2>
+  <div class="deux">
+    <div class="carte" data-a style="--i:2">
+      <h3 class="v">Ce qui marche</h3>
+      <ul>
+        <li class="petit">Parabole = Bézier quadratique, sans approximation.</li>
+        <li class="petit">B-spline pour lisser ce qu'on ne sait que simuler.</li>
+        <li class="petit">Même physique pour l'aperçu et le boulet.</li>
+      </ul>
+    </div>
+    <div class="carte" data-a style="--i:3">
+      <h3 class="m">Limites</h3>
+      <ul>
+        <li class="petit">Les cibles ne vont pas à vitesse constante : il faudrait paramétrer par la longueur d'arc.</li>
+        <li class="petit">La B-spline approche les points simulés, avec un petit écart.</li>
+        <li class="petit">Pas de rebond ni de vent.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="petit doux" data-a style="--i:4;margin-top:34px">Des assistants LLM ont servi d'aide au développement et à la rédaction ; le code a été relu, testé et validé par le binôme.</p>
+  <aside class="notes"><strong>A et B :</strong> Résumer en une phrase chacun. Si on a le temps, lancer la démo dans Godot : tir sans frottement en vue de côté (V), puis F, puis la caméra sur rail (C).</aside>
+</section>
+
+<!-- 14 -->
+<section class="slide titre">
+  <svg viewBox="0 0 1600 900">
+    <path class="trace" d="M 760 860 Q 1160 -240 1560 860" fill="none" stroke="#9488ff" stroke-width="3" style="--l:2200;opacity:.45"/>
+    <circle class="boulet" r="12" fill="#f3f0ff" style="filter: drop-shadow(0 0 14px #9488ff)"/>
+  </svg>
+  <h1 data-a style="--i:0">Merci.</h1>
+  <p class="doux" data-a style="--i:1;margin-top:24px">Place à la démo, puis aux questions.</p>
+  <p class="doux petit" data-a style="--i:2;font-family:Fragment, monospace">github.com/Moha-df/canon-courbes-godot</p>
+  <aside class="notes">Basculer sur Godot (F5).</aside>
+</section>
+
+</div>
+<div id="progres"></div>
+<div id="notes"></div>
+<div class="pied" style="display:none"></div>
+
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+const scene = document.getElementById("scene");
+const notes = document.getElementById("notes");
+let courant = 0;
+
+function ajuster() {
+  const k = Math.min(innerWidth / 1600, innerHeight / 900);
+  scene.style.transform = `scale(${k}) translate(-50%, -50%)`;
+}
+addEventListener("resize", ajuster);
+ajuster();
+
+function aller(n) {
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => {
+    s.classList.toggle("active", i === n);
+    s.classList.toggle("passee", i < n);
+  });
+  courant = n;
+  history.replaceState(null, "", "#" + (n + 1));
+  document.getElementById("progres").style.width = ((n + 1) / slides.length * 100) + "%";
+  const a = slides[n].querySelector("aside.notes");
+  notes.innerHTML = `<strong>${n + 1} / ${slides.length}</strong> &nbsp; ` + (a ? a.innerHTML : "");
+}
+
+addEventListener("keydown", e => {
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) aller(courant + 1);
+  else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) aller(courant - 1);
+  else if (e.key === "Home") aller(0);
+  else if (e.key === "End") aller(slides.length - 1);
+  else if (e.key.toLowerCase() === "n") notes.classList.toggle("visible");
+  else if (e.key.toLowerCase() === "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+addEventListener("click", e => { if (!notes.contains(e.target)) aller(courant + (e.clientX > innerWidth / 3 ? 1 : -1)); });
+
+// coloration GDScript
+document.querySelectorAll("code.gd").forEach(c => {
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const re = /(#.*$)|("[^"]*")|\b(static|func|var|const|return|if|else|elif|for|in|while|and|not|extends|class_name)\b|\b(\d+\.?\d*)\b|\b([A-Za-z_]\w*)(?=\()/gm;
+  let out = "", last = 0, m;
+  const src = c.textContent;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const cls = m[1] ? "cm" : m[2] ? "s" : m[3] ? "k" : m[4] ? "n" : "f";
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  c.innerHTML = out + esc(src.slice(last));
+});
+
+// --- courbes des illustrations ---
+const NS = "http://www.w3.org/2000/svg";
+function el(svg, nom, attrs) {
+  const e = document.createElementNS(NS, nom);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  svg.appendChild(e);
+  return e;
+}
+function segB(a, b, c, d, t) {
+  const t2 = t * t, t3 = t2 * t, u = 1 - t;
+  const w = [u * u * u, 3 * t3 - 6 * t2 + 4, -3 * t3 + 3 * t2 + 3 * t + 1, t3];
+  return [0, 1].map(k => (w[0] * a[k] + w[1] * b[k] + w[2] * c[k] + w[3] * d[k]) / 6);
+}
+function bspline(pts, fermee, pas = 24) {
+  const n = pts.length, nb = fermee ? n : n - 3, res = [];
+  for (let i = 0; i < nb; i++)
+    for (let k = 0; k <= pas; k++)
+      res.push(segB(pts[i % n], pts[(i + 1) % n], pts[(i + 2) % n], pts[(i + 3) % n], k / pas));
+  return res;
+}
+const chemin = p => "M" + p.map(q => q.map(v => v.toFixed(1)).join(",")).join(" L");
+
+// diapo 3 : B-spline ouverte
+(() => {
+  const svg = document.getElementById("svg-bspline");
+  const pts = [[30, 200], [110, 40], [220, 210], [330, 30], [440, 200], [530, 60]];
+  el(svg, "polyline", { points: pts.join(" "), fill: "none", stroke: "#fff", "stroke-opacity": .25, "stroke-width": 2 });
+  el(svg, "path", { d: chemin(bspline(pts, false)), fill: "none", stroke: "#ec4fa6", "stroke-width": 4, class: "trace", style: "--l:900;--i:4" });
+  pts.forEach(p => el(svg, "circle", { cx: p[0], cy: p[1], r: 7, fill: "#fff" }));
+})();
+
+// diapo 10 : B-spline fermée avec une cible qui tourne
+const boucle = (() => {
+  const svg = document.getElementById("svg-boucle");
+  const pts = [[110, 90], [300, 40], [480, 110], [470, 320], [270, 380], [90, 300]];
+  el(svg, "polygon", { points: pts.join(" "), fill: "none", stroke: "#fff", "stroke-opacity": .22, "stroke-width": 2 });
+  el(svg, "path", { d: chemin(bspline(pts, true)) + " Z", fill: "none", stroke: "#4fe08c", "stroke-width": 4, class: "trace", style: "--l:1500;--i:4" });
+  pts.forEach((p, i) => {
+    el(svg, "circle", { cx: p[0], cy: p[1], r: 7, fill: "#fff" });
+    el(svg, "text", { x: p[0] + 12, y: p[1] - 10, fill: "#97a6c0", "font-family": "Fragment", "font-size": 16 }).textContent = "P" + i;
+  });
+  const cible = el(svg, "circle", { r: 13, fill: "none", stroke: "#4fe08c", "stroke-width": 5 });
+  return s => {
+    const n = pts.length, i = Math.floor(s) % n;
+    const p = segB(pts[i], pts[(i + 1) % n], pts[(i + 2) % n], pts[(i + 3) % n], s - Math.floor(s));
+    cible.setAttribute("cx", p[0]); cible.setAttribute("cy", p[1]);
+  };
+})();
+
+// diapo 4 : de Casteljau sur la parabole de tir
+const casteljau = (() => {
+  const svg = document.getElementById("svg-casteljau");
+  const P = [[40, 370], [280, 20], [520, 370]];
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  el(svg, "polyline", { points: P.join(" "), fill: "none", stroke: "#fff", "stroke-opacity": .25, "stroke-width": 2 });
+  ["P₀", "P₁", "P₂"].forEach((t, i) => {
+    el(svg, "circle", { cx: P[i][0], cy: P[i][1], r: 7, fill: "#fff" });
+    el(svg, "text", { x: P[i][0] + (i === 1 ? 14 : -10), y: P[i][1] + (i === 1 ? 8 : 34), fill: "#97a6c0", "font-family": "Fragment", "font-size": 20 }).textContent = t;
+  });
+  const courbe = el(svg, "path", { fill: "none", stroke: "#6fe3f5", "stroke-width": 4 });
+  const seg = el(svg, "line", { stroke: "#9488ff", "stroke-width": 2 });
+  const A = el(svg, "circle", { r: 6, fill: "#9488ff" }), B = el(svg, "circle", { r: 6, fill: "#9488ff" });
+  const C = el(svg, "circle", { r: 11, fill: "#e9fbff", style: "filter:drop-shadow(0 0 8px #6fe3f5)" });
+  const lbl = el(svg, "text", { x: 20, y: 30, fill: "#6fe3f5", "font-family": "Fragment", "font-size": 20 });
+  return t => {
+    const a = lerp(P[0], P[1], t), b = lerp(P[1], P[2], t), c = lerp(a, b, t);
+    A.setAttribute("cx", a[0]); A.setAttribute("cy", a[1]);
+    B.setAttribute("cx", b[0]); B.setAttribute("cy", b[1]);
+    seg.setAttribute("x1", a[0]); seg.setAttribute("y1", a[1]); seg.setAttribute("x2", b[0]); seg.setAttribute("y2", b[1]);
+    C.setAttribute("cx", c[0]); C.setAttribute("cy", c[1]);
+    const pts = [];
+    for (let k = 0; k <= 60; k++) { const s = t * k / 60; pts.push(lerp(lerp(P[0], P[1], s), lerp(P[1], P[2], s), s)); }
+    courbe.setAttribute("d", chemin(pts));
+    lbl.textContent = "s = " + t.toFixed(2);
+  };
+})();
+
+// diapo 12 : profil du recul (Hermite à tangentes nulles = smoothstep par morceaux)
+const recul = (() => {
+  const svg = document.getElementById("svg-recul");
+  const X = x => 50 + x * 480, Y = y => 330 - y * 240;
+  const lisse = u => u * u * (3 - 2 * u);
+  const f = x => x < .1 ? lisse(x / .1) : 1 - lisse((x - .1) / .9);
+  el(svg, "line", { x1: 50, y1: 330, x2: 540, y2: 330, stroke: "#26324f", "stroke-width": 2 });
+  el(svg, "line", { x1: 50, y1: 70, x2: 50, y2: 330, stroke: "#26324f", "stroke-width": 2 });
+  el(svg, "text", { x: 470, y: 360, fill: "#97a6c0", "font-family": "Fragment", "font-size": 17 }).textContent = "temps";
+  el(svg, "text", { x: 60, y: 62, fill: "#97a6c0", "font-family": "Fragment", "font-size": 17 }).textContent = "recul";
+  const pts = [];
+  for (let k = 0; k <= 200; k++) pts.push([X(k / 200), Y(f(k / 200))]);
+  el(svg, "path", { d: chemin(pts), fill: "none", stroke: "#9488ff", "stroke-width": 4, class: "trace", style: "--l:900;--i:4" });
+  [[0, 0], [.1, 1], [1, 0]].forEach(p => el(svg, "circle", { cx: X(p[0]), cy: Y(p[1]), r: 7, fill: "#fff" }));
+  const point = el(svg, "circle", { r: 9, fill: "#e9fbff" });
+  const canon = el(svg, "rect", { y: 385, width: 150, height: 22, rx: 11, fill: "#3b4a6b" });
+  el(svg, "rect", { x: 330, y: 380, width: 10, height: 32, rx: 3, fill: "#6fe3f5" });
+  return t => {
+    const x = (t % 1.6) / 1.6 < .6 ? ((t % 1.6) / 1.6) / .6 : 1;
+    const y = f(x);
+    point.setAttribute("cx", X(x)); point.setAttribute("cy", Y(y));
+    canon.setAttribute("x", 170 - y * 90);
+  };
+})();
+
+// boucle d'animation : seulement pour la diapo affichée
+const debut = performance.now();
+function anim(now) {
+  const t = (now - debut) / 1000;
+  const id = slides[courant];
+  if (id.contains(document.getElementById("svg-casteljau"))) casteljau(Math.min(1, (t % 4) / 3));
+  if (id.contains(document.getElementById("svg-boucle"))) boucle((t * .5) % 6);
+  if (id.contains(document.getElementById("svg-recul"))) recul(t);
+  requestAnimationFrame(anim);
+}
+requestAnimationFrame(anim);
+
+aller(Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1));
+</script>
+</body>
+</html>
