@@ -48,7 +48,7 @@ scripts/
   rail_camera.gd    caméra sur rail et rail extrudé
   joueur.gd         déplacement FPS
   main.gd           construction de la scène et interface
-presentation/       diaporama de l'oral (ouvrir index.html dans un navigateur)
+presentation/       index.html : diaporama de l'oral ; vulgarise.html : le code expliqué ligne par ligne
 ```
 
 Toute la scène est construite par le code dans `main.gd`, ce qui permet de lire le projet sans passer par l'éditeur.

@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canon et courbes : le code expliqué</title>
+<style>
+@font-face { font-family: "Schibsted"; src: url(fonts/schibstedgrotesk.woff2) format("woff2"); font-weight: 400 800; }
+@font-face { font-family: "Atkinson"; src: url(fonts/atkinsonhyperlegible-400.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Atkinson"; src: url(fonts/atkinsonhyperlegible-700.woff2) format("woff2"); font-weight: 700; }
+@font-face { font-family: "Fragment"; src: url(fonts/fragmentmono-400.woff2) format("woff2"); }
+
+:root {
+  --fond: #f5f6fa;
+  --carte: #ffffff;
+  --bord: #e2e5ee;
+  --encre: #121a2f;
+  --gris: #5b6478;
+  --indigo: #4f46e5;
+  --indigo-clair: #eef0ff;
+  --sarcelle: #0d9488;
+  --magenta: #db2777;
+  --ciel: #0284c7;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: #dfe3ec; }
+body { font-family: "Atkinson", Georgia, serif; color: var(--encre); }
+
+#scene { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; }
+.slide {
+  position: absolute; inset: 0; padding: 64px 90px 90px;
+  background:
+    radial-gradient(circle at 1px 1px, #d9dde8 1px, transparent 1.5px) 0 0 / 28px 28px,
+    var(--fond);
+  opacity: 0; visibility: hidden; transform: translateY(24px);
+  transition: opacity .55s var(--ease), transform .7s var(--ease), visibility 0s .7s;
+}
+.slide.passee { transform: translateY(-24px); }
+.slide.active { opacity: 1; visibility: visible; transform: none; transition: opacity .55s var(--ease), transform .7s var(--ease); }
+.slide [data-a] { opacity: 0; }
+.slide.active [data-a] { animation: entre .75s var(--ease) both; animation-delay: calc(var(--i, 0) * 100ms + 120ms); }
+@keyframes entre { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+.pied { position: absolute; left: 90px; right: 90px; bottom: 34px; display: flex; justify-content: space-between; border-top: 1px solid var(--bord); padding-top: 14px; font-family: "Fragment", monospace; font-size: 14px; color: #8a93a8; letter-spacing: .06em; }
+
+.etiquette { font-family: "Fragment", monospace; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--indigo); margin-bottom: 12px; display: flex; align-items: center; gap: 12px; }
+.etiquette::before { content: ""; width: 26px; height: 2px; background: var(--indigo); }
+h1, h2, h3 { font-family: "Schibsted", sans-serif; letter-spacing: -.02em; line-height: 1.08; }
+h1 { font-size: 92px; font-weight: 800; }
+h2 { font-size: 46px; font-weight: 700; margin-bottom: 30px; }
+h3 { font-size: 26px; font-weight: 700; margin-bottom: 10px; }
+p { font-size: 26px; line-height: 1.5; }
+.gris { color: var(--gris); }
+.petit { font-size: 21px; }
+b { font-weight: 700; }
+
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+.trois { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 16px; padding: 28px 30px; box-shadow: 0 1px 2px #0000000a, 0 12px 32px -18px #1b2a5530; }
+.img { width: 100%; border-radius: 12px; border: 1px solid var(--bord); display: block; box-shadow: 0 18px 40px -24px #1b2a5560; }
+.grand { font-family: "Schibsted", sans-serif; font-size: 54px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.grand em { font-style: normal; color: var(--indigo); }
+.pastille { display: inline-block; font-family: "Fragment", monospace; font-size: 14px; padding: 5px 10px; border-radius: 99px; background: var(--indigo-clair); color: var(--indigo); margin-bottom: 14px; }
+
+/* --- diapos de code commenté --- */
+.code-slide { display: grid; grid-template-columns: 820px 1fr; gap: 34px; height: 650px; }
+.code { background: #0f172a; border-radius: 16px; padding: 22px 0; font-family: "Fragment", monospace; font-size: 17.5px; line-height: 1.55; color: #cbd5e1; overflow: hidden; box-shadow: 0 20px 44px -26px #0f172a; align-self: start; }
+.code .fichier { padding: 0 24px 14px; margin-bottom: 10px; border-bottom: 1px solid #1e293b; font-size: 14px; color: #64748b; display: flex; gap: 8px; align-items: center; }
+.code .fichier i { width: 10px; height: 10px; border-radius: 50%; background: #334155; display: inline-block; }
+.ligne { display: grid; grid-template-columns: 46px 1fr; padding: 1px 20px 1px 0; border-left: 3px solid transparent; transition: opacity .35s, background .35s, border-color .35s; }
+.ligne .num { text-align: right; padding-right: 14px; color: #475569; user-select: none; }
+.ligne .txt { white-space: pre-wrap; tab-size: 4; padding-left: 2.2em; text-indent: -2.2em; }
+.code.focus .ligne { opacity: .38; }
+.code.focus .ligne.on { opacity: 1; background: #4f46e526; border-left-color: #818cf8; }
+.code .k { color: #c4b5fd; } .code .f { color: #7dd3fc; } .code .n { color: #6ee7b7; } .code .s { color: #f9a8d4; } .code .cm { color: #64748b; font-style: italic; }
+
+.droite { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.illu { background: var(--carte); border: 1px solid var(--bord); border-radius: 16px; height: 360px; box-shadow: 0 12px 32px -22px #1b2a5540; }
+.illu svg { width: 100%; height: 100%; display: block; }
+.explic { background: var(--carte); border: 1px solid var(--bord); border-left: 4px solid var(--indigo); border-radius: 12px; padding: 18px 22px; min-height: 212px; transition: opacity .25s; }
+.explic.change { opacity: 0; }
+.explic .pas { font-family: "Fragment", monospace; font-size: 13px; color: var(--indigo); letter-spacing: .08em; margin-bottom: 6px; }
+.explic h3 { font-size: 23px; margin-bottom: 6px; }
+.explic p { font-size: 18px; line-height: 1.45; color: #2a3349; }
+.explic .ex { margin-top: 8px; font-family: "Fragment", monospace; font-size: 15px; background: var(--indigo-clair); color: #312e81; border-radius: 8px; padding: 9px 12px; line-height: 1.5; }
+.points { display: flex; gap: 6px; margin-top: 2px; }
+.points span { width: 22px; height: 4px; border-radius: 2px; background: var(--bord); transition: background .3s; }
+.points span.fait { background: var(--indigo); }
+
+/* animations SVG */
+svg .apparait { transform-box: fill-box; transform-origin: center; animation: apparait .55s var(--ease) both; }
+@keyframes apparait { from { opacity: 0; transform: scale(.4); } }
+svg .dessine { stroke-dasharray: var(--l); stroke-dashoffset: var(--l); animation: dessine .9s var(--ease) forwards; }
+@keyframes dessine { to { stroke-dashoffset: 0; } }
+svg .fondu { animation: fondu .6s ease both; }
+@keyframes fondu { from { opacity: 0; } }
+svg text { font-family: "Atkinson", sans-serif; }
+
+#progres { position: fixed; left: 0; top: 0; height: 3px; background: var(--indigo); transition: width .5s var(--ease); z-index: 10; }
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 36vh; overflow: auto; background: #121a2ff2; color: #e2e8f0; padding: 16px 26px 22px; font-size: 18px; line-height: 1.5; display: none; z-index: 20; }
+#notes.visible { display: block; }
+aside.notes { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide [data-a], svg * { transition: none !important; animation: none !important; opacity: 1; stroke-dashoffset: 0; }
+}
+</style>
+</head>
+<body>
+<div id="scene">
+
+<section class="slide" style="display:flex;flex-direction:column;justify-content:center">
+  <svg viewBox="0 0 1600 900" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+    <path d="M 820 780 L 1180 60 L 1540 780" fill="none" stroke="#c7cce0" stroke-width="1.5" stroke-dasharray="6 8"/>
+    <path id="titre-courbe" d="M 820 780 Q 1180 60 1540 780" fill="none" stroke="#4f46e5" stroke-width="3" class="dessine" style="--l:1800;animation-delay:.4s"/>
+    <g fill="#121a2f"><circle cx="820" cy="780" r="7"/><circle cx="1180" cy="60" r="7"/><circle cx="1540" cy="780" r="7"/></g>
+    <circle r="11" fill="#4f46e5" id="titre-boulet"/>
+  </svg>
+  <p class="etiquette" data-a>Modélisation de scènes numérisées · Oral</p>
+  <h1 data-a style="--i:1">Un canon,<br>des courbes.</h1>
+  <p class="gris" data-a style="--i:2;margin-top:26px;max-width:700px">Comment un jeu prévoit la trajectoire d'un boulet, expliqué ligne par ligne.</p>
+  <p class="gris petit" data-a style="--i:3;margin-top:40px">Mohamed Defranceschi · [Binôme] · Godot 4.7</p>
+  <aside class="notes">A : on va expliquer comment un jeu dessine la trajectoire d'un boulet avant de tirer, avec les courbes vues en cours.</aside>
+</section>
+
+<section class="slide">
+  <p class="etiquette" data-a>Le projet</p>
+  <h2 data-a style="--i:1">Un petit jeu de tir au canon</h2>
+  <div class="deux">
+    <img class="img" src="img/fps.png" alt="Vue du joueur" data-a style="--i:2">
+    <div>
+      <p data-a style="--i:3">On vise avec la souris. Des pointillés montrent <b>où le boulet va passer</b>, avant même de tirer.</p>
+      <p data-a style="--i:4;margin-top:18px">Des cibles tournent en rond sur des boucles colorées.</p>
+      <p class="gris" data-a style="--i:5;margin-top:18px">Toute la question : comment calculer ces pointillés ?</p>
+    </div>
+  </div>
+  <aside class="notes">A : montrer l'image. La partie intéressante, ce sont les pointillés : on calcule la trajectoire avant le tir.</aside>
+</section>
+
+<section class="slide">
+  <p class="etiquette" data-a>Rappel simple</p>
+  <h2 data-a style="--i:1">Une courbe de Bézier, c'est quoi ?</h2>
+  <div class="deux">
+    <div>
+      <p data-a style="--i:2">On place quelques <b>points de contrôle</b>.</p>
+      <p data-a style="--i:3;margin-top:16px">La courbe part du premier, arrive au dernier, et se fait <b>attirer</b> par ceux du milieu sans les toucher.</p>
+      <p class="gris petit" data-a style="--i:4;margin-top:20px">Pour trouver un point de la courbe, on coupe chaque segment au même pourcentage, puis on recommence sur le résultat. C'est l'algorithme de de Casteljau, animé à droite.</p>
+    </div>
+    <div class="carte" data-a style="--i:3;padding:10px"><svg id="intro-bezier" viewBox="0 0 640 440" style="width:100%;height:440px"></svg></div>
+  </div>
+  <aside class="notes">B : une image simple, les points du milieu agissent comme des aimants. L'animation montre comment on obtient chaque point.</aside>
+</section>
+
+<section class="slide">
+  <p class="etiquette" data-a>Rappel simple</p>
+  <h2 data-a style="--i:1">Et une B-spline ?</h2>
+  <div class="deux">
+    <div>
+      <p data-a style="--i:2">Une chaîne de <b>petits morceaux de courbe</b> collés bout à bout, sans cassure.</p>
+      <p data-a style="--i:3;margin-top:16px">Quand on bouge un point, seuls <b>les morceaux autour</b> changent (en rose). Le reste ne bouge pas.</p>
+      <p class="gris petit" data-a style="--i:4;margin-top:20px">Contrepartie : la courbe ne passe pas par ses points. On verra comment on corrige ça.</p>
+    </div>
+    <div class="carte" data-a style="--i:3;padding:10px"><svg id="intro-bspline" viewBox="0 0 640 440" style="width:100%;height:440px"></svg></div>
+  </div>
+  <aside class="notes">B : un point qui bouge ne modifie que 4 morceaux. C'est le contrôle local.</aside>
+</section>
+
+<section class="slide">
+  <p class="etiquette" data-a>L'idée du projet</p>
+  <p class="grand" data-a style="--i:1;max-width:1250px;margin-top:20px">Sans air, le vol d'un boulet est <em>exactement</em> une courbe de Bézier à 3 points.</p>
+  <div class="deux" style="margin-top:60px;align-items:stretch">
+    <div class="carte" data-a style="--i:2"><span class="pastille">sans frottement</span><h3>Une formule exacte</h3><p class="petit gris">On calcule 3 points de contrôle à partir de la vitesse du tir. La Bézier fait le reste.</p></div>
+    <div class="carte" data-a style="--i:3"><span class="pastille">avec frottement</span><h3>On simule, puis on lisse</h3><p class="petit gris">Plus de formule : on fait avancer le boulet pas à pas, puis une B-spline relie les positions.</p></div>
+  </div>
+  <aside class="notes">A : c'est la phrase à retenir de l'oral. La suite déroule le code qui fait ça.</aside>
+</section>
+
+<section class="slide code-diapo" data-code="vol">
+  <p class="etiquette">Code · 1 / 8</p><h2>Combien de temps le boulet vole ?</h2>
+</section>
+<section class="slide code-diapo" data-code="controle">
+  <p class="etiquette">Code · 2 / 8</p><h2>Trouver les 3 points de la Bézier</h2>
+</section>
+<section class="slide code-diapo" data-code="simu">
+  <p class="etiquette">Code · 3 / 8</p><h2>Avec l'air : simuler pas à pas</h2>
+</section>
+<section class="slide code-diapo" data-code="bspline">
+  <p class="etiquette">Code · 4 / 8</p><h2>Lisser avec une B-spline</h2>
+</section>
+
+<section class="slide">
+  <p class="etiquette" data-a>Dans le jeu</p>
+  <h2 data-a style="--i:1">Le résultat, vu de côté (touche V)</h2>
+  <div class="deux" style="align-items:start">
+    <div data-a style="--i:2"><img class="img" src="img/bezier_cote.png" alt="Sans frottement"><p class="petit gris" style="margin-top:12px">Sans air : le triangle blanc relie P0, P1 et P2.</p></div>
+    <div data-a style="--i:3"><img class="img" src="img/frottement_cote.png" alt="Avec frottement"><p class="petit gris" style="margin-top:12px">Avec air (touche F) : la courbe est plus courte que la parabole grise.</p></div>
+  </div>
+  <aside class="notes">A : à gauche la Bézier et son triangle de contrôle, à droite la B-spline. On voit l'effet du frottement.</aside>
+</section>
+
+<section class="slide code-diapo" data-code="boulet">
+  <p class="etiquette">Code · 5 / 8</p><h2>Faire voler le vrai boulet</h2>
+</section>
+
+<section class="slide">
+  <p class="etiquette" data-a>Aller plus loin</p>
+  <h2 data-a style="--i:1">Trois autres usages des courbes dans le jeu</h2>
+  <div class="trois">
+    <div class="carte" data-a style="--i:2"><span class="pastille">B-spline fermée</span><h3>Les cibles</h3><p class="petit gris">Chaque cible fait le tour d'une boucle lisse, sans à-coup au raccord.</p></div>
+    <div class="carte" data-a style="--i:3"><span class="pastille">Bézier cubiques</span><h3>La caméra sur rail</h3><p class="petit gris">Une caméra de cinéma qui tourne autour de la scène (touche C).</p></div>
+    <div class="carte" data-a style="--i:4"><span class="pastille">courbe d'animation</span><h3>Le recul du canon</h3><p class="petit gris">Une courbe qui dit de combien le canon recule à chaque instant.</p></div>
+  </div>
+  <img class="img" src="img/rail.png" alt="Vue de la caméra sur rail" data-a style="--i:5;margin-top:30px;height:300px;object-fit:cover;object-position:center 45%">
+  <aside class="notes">B : trois usages différents. Une boucle fermée, un chemin pour une caméra, et une courbe qui ne décrit pas un lieu mais une valeur dans le temps.</aside>
+</section>
+
+<section class="slide code-diapo" data-code="boucle">
+  <p class="etiquette">Code · 6 / 8</p><h2>Une cible qui tourne en boucle</h2>
+</section>
+<section class="slide code-diapo" data-code="rail">
+  <p class="etiquette">Code · 7 / 8</p><h2>Le rail de la caméra</h2>
+</section>
+<section class="slide code-diapo" data-code="recul">
+  <p class="etiquette">Code · 8 / 8</p><h2>Le recul du canon</h2>
+</section>
+
+<section class="slide">
+  <p class="etiquette" data-a>À retenir</p>
+  <h2 data-a style="--i:1">Trois idées</h2>
+  <div class="trois" style="margin-top:10px">
+    <div class="carte" data-a style="--i:2"><p class="grand" style="font-size:44px;color:var(--indigo)">1</p><h3>Parabole = Bézier</h3><p class="petit gris">Sans air, 3 points décrivent tout le tir, sans approximation.</p></div>
+    <div class="carte" data-a style="--i:3"><p class="grand" style="font-size:44px;color:var(--sarcelle)">2</p><h3>Simuler puis lisser</h3><p class="petit gris">Quand il n'y a pas de formule, une B-spline relie les positions simulées.</p></div>
+    <div class="carte" data-a style="--i:4"><p class="grand" style="font-size:44px;color:var(--magenta)">3</p><h3>Même physique partout</h3><p class="petit gris">L'aperçu et le vrai boulet utilisent le même calcul : ils tombent au même endroit.</p></div>
+  </div>
+  <p class="petit gris" data-a style="--i:5;margin-top:40px"><b>Limites :</b> les cibles ne vont pas à vitesse constante, la B-spline approche les points avec un petit écart, pas de vent ni de rebond.</p>
+  <p class="petit gris" data-a style="--i:6;margin-top:14px">Des assistants LLM ont servi d'aide au développement et à la rédaction ; le code a été relu, testé et validé par le binôme.</p>
+  <aside class="notes">A et B : une idée chacun, puis la démo.</aside>
+</section>
+
+<section class="slide" style="display:flex;flex-direction:column;justify-content:center">
+  <h1 data-a>Merci.</h1>
+  <p class="gris" data-a style="--i:1;margin-top:22px">Place à la démo, puis aux questions.</p>
+  <p class="gris petit" data-a style="--i:2;margin-top:30px;font-family:Fragment,monospace">github.com/Moha-df/canon-courbes-godot</p>
+</section>
+
+</div>
+<div id="progres"></div>
+<div id="notes"></div>
+
+<script>
+// ---------- outils SVG ----------
+const NS = "http://www.w3.org/2000/svg";
+const C = { encre: "#121a2f", gris: "#9aa3b8", clair: "#cfd5e4", indigo: "#4f46e5", sarcelle: "#0d9488", magenta: "#db2777", ciel: "#0284c7" };
+function outils(svg) {
+  const g = {};
+  g.el = (nom, a, cls) => {
+    const e = document.createElementNS(NS, nom);
+    for (const k in a) if (a[k] !== undefined && a[k] !== null) e.setAttribute(k, a[k]);
+    if (cls) e.setAttribute("class", cls);
+    svg.appendChild(e);
+    if (cls === "dessine" && e.getTotalLength) e.style.setProperty("--l", Math.ceil(e.getTotalLength()) + 1);
+    return e;
+  };
+  g.ligne = (x1, y1, x2, y2, c, o = {}) => g.el("line", { x1, y1, x2, y2, stroke: c, "stroke-width": o.w || 2.5, "stroke-linecap": "round",
+    "stroke-dasharray": o.dash, opacity: o.op }, o.neuf ? (o.dash ? "fondu" : "dessine") : "");
+  g.courbe = (pts, c, o = {}) => g.el("path", { d: "M" + pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" L"), fill: "none", stroke: c,
+    "stroke-width": o.w || 3, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": o.dash, opacity: o.op }, o.neuf ? (o.dash ? "fondu" : "dessine") : "");
+  g.point = (x, y, o = {}) => g.el("circle", { cx: x, cy: y, r: o.r || 6, fill: o.c || C.encre, stroke: o.bord, "stroke-width": o.bord ? 3 : null, opacity: o.op }, o.neuf ? "apparait" : "");
+  g.texte = (x, y, s, o = {}) => {
+    const t = g.el("text", { x, y, fill: o.c || C.encre, "font-size": o.t || 17, "text-anchor": o.ancre || "start", "font-weight": o.gras ? 700 : null,
+      "font-family": o.mono ? "Fragment, monospace" : null }, o.neuf ? "fondu" : "");
+    t.textContent = s;
+    return t;
+  };
+  g.fleche = (x1, y1, x2, y2, c, o = {}) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), L = 12;
+    const grp = g.el("g", {}, o.neuf ? "fondu" : "");
+    const sous = outils(grp);
+    sous.ligne(x1, y1, x2 - Math.cos(a) * 6, y2 - Math.sin(a) * 6, c, { w: o.w || 3, dash: o.dash });
+    sous.el("polygon", { points: [[x2, y2], [x2 - L * Math.cos(a - .45), y2 - L * Math.sin(a - .45)], [x2 - L * Math.cos(a + .45), y2 - L * Math.sin(a + .45)]].join(" "), fill: c });
+    return grp;
+  };
+  g.rect = (x, y, w, h, c, o = {}) => g.el("rect", { x, y, width: w, height: h, rx: o.rx ?? 4, fill: c, opacity: o.op }, o.neuf ? "fondu" : "");
+  return g;
+}
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+function segB(a, b, c, d, t) {
+  const t2 = t * t, t3 = t2 * t, u = 1 - t;
+  const w = [u * u * u / 6, (3 * t3 - 6 * t2 + 4) / 6, (-3 * t3 + 3 * t2 + 3 * t + 1) / 6, t3 / 6];
+  return [0, 1].map(k => w[0] * a[k] + w[1] * b[k] + w[2] * c[k] + w[3] * d[k]);
+}
+const poidsB = t => { const t2 = t * t, t3 = t2 * t, u = 1 - t; return [u * u * u / 6, (3 * t3 - 6 * t2 + 4) / 6, (-3 * t3 + 3 * t2 + 3 * t + 1) / 6, t3 / 6]; };
+function bspline(pts, fermee, pas = 30, de = 0, a = null) {
+  const n = pts.length, nb = fermee ? n : n - 3, res = [];
+  for (let i = de; i < (a ?? nb); i++)
+    for (let k = 0; k <= pas; k++) res.push(segB(pts[i % n], pts[(i + 1) % n], pts[(i + 2) % n], pts[(i + 3) % n], k / pas));
+  return res;
+}
+const fr = (x, d = 1) => x.toFixed(d).replace(".", ",");
+
+// ---------- exemple numérique commun : tir à v = (20 ; 15) m/s depuis 1,5 m ----------
+const P0 = [0, 1.5], V = [20, 15], GR = 9.81;
+const DISC = V[1] * V[1] + 2 * GR * P0[1];
+const T = (V[1] + Math.sqrt(DISC)) / GR;
+const P1 = [P0[0] + V[0] * T / 2, P0[1] + V[1] * T / 2];
+const FANT = [P0[0] + V[0] * T, P0[1] + V[1] * T];
+const P2 = [FANT[0], FANT[1] - .5 * GR * T * T];
+const X = x => 50 + x * 8, Y = y => 420 - y * 8;
+const ecran = p => [X(p[0]), Y(p[1])];
+const bez = (t) => { const u = 1 - t; return [0, 1].map(k => u * u * P0[k] + 2 * u * t * P1[k] + t * t * P2[k]); };
+function sol(g) { g.ligne(30, Y(0), 620, Y(0), C.clair, { w: 2 }); g.texte(612, Y(0) + 22, "sol", { c: C.gris, t: 14, ancre: "end" }); }
+
+// simulation avec frottement, même code que balistique.gd
+const K = 0.012, DT = 1 / 60;
+const SIMU = (() => {
+  const tous = [P0.slice()], gardes = [P0.slice()];
+  let pos = P0.slice(), vit = V.slice(), n = 0;
+  while (n * DT < 6 && pos[1] > 0) {
+    const nv = Math.hypot(vit[0], vit[1]);
+    const a = [-K * nv * vit[0], -GR - K * nv * vit[1]];
+    pos = [pos[0] + vit[0] * DT + .5 * a[0] * DT * DT, pos[1] + vit[1] * DT + .5 * a[1] * DT * DT];
+    vit = [vit[0] + a[0] * DT, vit[1] + a[1] * DT];
+    n++;
+    tous.push(pos);
+    if (n % 12 === 0 || pos[1] <= 0) gardes.push(pos);
+  }
+  return { tous, gardes, n };
+})();
+const serrer = p => [p[0], p[0], ...p, p[p.length - 1], p[p.length - 1]];
+
+// ---------- les blocs de code commentés ----------
+const BLOCS = {
+vol: {
+  fichier: "scripts/balistique.gd",
+  code: `static func temps_de_vol(p0: Vector3, v: Vector3, y_sol: float) -> float:
+\tvar g := -G.y
+\tvar disc := v.y * v.y + 2.0 * g * (p0.y - y_sol)
+\treturn (v.y + sqrt(maxf(disc, 0.0))) / g`,
+  etapes: [
+    { l: [], titre: "Ce que fait ce bloc", texte: "Avant de dessiner la courbe, il faut savoir quand le boulet touche le sol. C'est la durée du vol, notée T.",
+      ex: "Exemple pour toute la suite : départ à 1,5 m de haut, vitesse (20 ; 15) m/s.<br>20 m/s vers l'avant, 15 m/s vers le haut." },
+    { l: [1], titre: "Les entrées", texte: "p0 : d'où part le boulet (la bouche du canon). v : sa vitesse au départ. y_sol : la hauteur du sol, ici 0.",
+      ex: "p0 = (0 ; 1,5)   v = (20 ; 15)   y_sol = 0" },
+    { l: [2], titre: "La gravité", texte: "G est le vecteur (0 ; −9,81 ; 0), qui pointe vers le bas. On garde juste sa valeur positive.",
+      ex: "g = 9,81 m/s²" },
+    { l: [3], titre: "L'équation de la hauteur", texte: "La hauteur du boulet vaut 1,5 + 15·t − 4,905·t². On cherche quand elle vaut 0 : c'est une équation du second degré, et disc est son discriminant.",
+      ex: `disc = 15² + 2 × 9,81 × 1,5 = ${fr(DISC)}` },
+    { l: [4], titre: "La durée du vol", texte: "On garde la racine positive (l'autre est dans le passé). maxf évite une racine de nombre négatif si le canon est sous le sol.",
+      ex: `T = (15 + √${fr(DISC)}) / 9,81 = ${fr(T, 2)} s` },
+  ],
+  dessin(g, k) {
+    sol(g);
+    g.point(...ecran(P0), { r: 7 });
+    g.texte(X(0) + 12, Y(1.5) + 24, "départ", { c: C.gris, t: 15 });
+    if (k >= 1) {
+      g.fleche(...ecran(P0), X(P0[0] + V[0] * .7), Y(P0[1] + V[1] * .7), C.ciel, { neuf: k === 1 });
+      g.texte(X(14) + 10, Y(12), "v = (20 ; 15)", { c: C.ciel, mono: true, t: 15, neuf: k === 1 });
+    }
+    if (k >= 2) {
+      g.fleche(470, 70, 470, 150, C.magenta, { neuf: k === 2 });
+      g.texte(484, 116, "g = 9,81", { c: C.magenta, mono: true, t: 15, neuf: k === 2 });
+    }
+    if (k >= 3) {
+      const pts = []; for (let i = 0; i <= 80; i++) pts.push(ecran(bez(i / 80)));
+      g.courbe(pts, C.indigo, { neuf: k === 3, op: k === 3 ? .5 : 1, dash: k === 3 ? "4 7" : null });
+      g.texte(320, 40, "hauteur(t) = 1,5 + 15 t − 4,905 t²", { c: C.encre, mono: true, t: 15, ancre: "middle", neuf: k === 3 });
+    }
+    if (k >= 4) {
+      g.point(...ecran(P2), { r: 9, c: C.indigo, neuf: true });
+      g.texte(X(P2[0]), Y(0) - 18, `T = ${fr(T, 2)} s`, { c: C.indigo, gras: true, t: 20, ancre: "middle", neuf: true });
+    }
+  },
+},
+
+controle: {
+  fichier: "scripts/courbes.gd",
+  code: `static func controle_parabole(p0: Vector3, v: Vector3, g: Vector3, duree: float) -> Array[Vector3]:
+\tvar p1 := p0 + v * duree * 0.5
+\tvar p2 := p0 + v * duree + 0.5 * g * duree * duree
+\treturn [p0, p1, p2]
+
+static func bezier2(p0: Vector3, p1: Vector3, p2: Vector3, t: float) -> Vector3:
+\tvar u := 1.0 - t
+\treturn u * u * p0 + 2.0 * u * t * p1 + t * t * p2`,
+  etapes: [
+    { l: [], titre: "Ce que fait ce bloc", texte: "La première fonction calcule les 3 points de contrôle du tir. La seconde donne un point de la courbe pour un t entre 0 et 1.",
+      ex: `On reprend l'exemple : départ (0 ; 1,5), v = (20 ; 15), T = ${fr(T, 2)} s` },
+    { l: [1], titre: "P0 : le départ", texte: "Le premier point de contrôle, c'est simplement la bouche du canon.",
+      ex: "P0 = (0 ; 1,5)" },
+    { l: [2], titre: "P1 : tout droit pendant la moitié du vol", texte: "Si la gravité n'existait pas, le boulet irait en ligne droite. P1 est l'endroit où il serait à mi-parcours.",
+      ex: `P1 = P0 + v × ${fr(T / 2, 2)} = (${fr(P1[0])} ; ${fr(P1[1])})` },
+    { l: [3], titre: "P2 : l'arrivée", texte: "On va tout droit pendant tout le vol (point fantôme), puis la gravité fait descendre de ½·g·T². On retombe pile sur le sol.",
+      ex: `fantôme = (${fr(FANT[0])} ; ${fr(FANT[1])})   chute = ${fr(.5 * GR * T * T)} m<br>P2 = (${fr(P2[0])} ; ${fr(Math.abs(P2[1]))})` },
+    { l: [4], titre: "Le polygone de contrôle", texte: "Les 3 points forment un triangle. La courbe part de P0, arrive en P2 et se fait attirer par P1.",
+      ex: "C'est le triangle blanc visible dans le jeu (touche V)." },
+    { l: [6, 7], titre: "Un point de la courbe", texte: "t va de 0 (départ) à 1 (arrivée). On prend t = 0,5, le milieu du vol. u est le complément : 1 − t.",
+      ex: "t = 0,5   u = 0,5" },
+    { l: [8], titre: "Le mélange des 3 points", texte: "Chaque point reçoit un poids. Au milieu, P1 compte deux fois plus que les autres. Les poids font toujours 1 au total.",
+      ex: `poids : u² = 0,25   2ut = 0,5   t² = 0,25<br>point = (${fr(bez(.5)[0])} ; ${fr(bez(.5)[1])})  ← la physique donne la même chose` },
+    { l: [8], titre: "Toute la trajectoire", texte: "En faisant varier t de 0 à 1, on obtient tous les points. Le canon appelle bezier2 61 fois pour dessiner les pointillés.",
+      ex: "for i in 61 : bezier2(P0, P1, P2, i / 60.0)", anim: true },
+  ],
+  dessin(g, k) {
+    sol(g);
+    const p0 = ecran(P0), p1 = ecran(P1), p2 = ecran(P2), f = ecran(FANT);
+    g.point(...p0, { r: 7, neuf: k === 1 }); g.texte(p0[0] + 10, p0[1] + 26, "P0", { gras: true });
+    if (k === 2) g.fleche(...p0, ...p1, C.ciel, { neuf: true, dash: "6 6" });
+    if (k >= 2) { g.point(...p1, { r: 7, neuf: k === 2 }); g.texte(p1[0] + 12, p1[1] - 8, "P1", { gras: true }); }
+    if (k === 3) {
+      g.fleche(...p0, ...f, C.ciel, { dash: "6 6", neuf: true });
+      g.point(...f, { r: 6, c: "#fff", bord: C.ciel, neuf: true }); g.texte(f[0] - 12, f[1] + 4, "fantôme", { c: C.ciel, t: 15, ancre: "end" });
+      g.fleche(f[0], f[1] + 8, p2[0], p2[1] - 10, C.magenta, { neuf: true });
+      g.texte(f[0] + 10, (f[1] + p2[1]) / 2, "½·g·T²", { c: C.magenta, mono: true, t: 15, neuf: true });
+    }
+    if (k >= 3) { g.point(...p2, { r: 7, neuf: k === 3 }); g.texte(p2[0] - 6, p2[1] + 26, "P2", { gras: true }); }
+    if (k >= 4) g.courbe([p0, p1, p2], C.gris, { w: 2, neuf: k === 4 });
+    if (k >= 5 && k < 7) {
+      const pts = []; for (let i = 0; i <= 80; i++) pts.push(ecran(bez(i / 80)));
+      g.courbe(pts, C.indigo, { op: .25, w: 3 });
+      const m = ecran(bez(.5));
+      g.point(...m, { r: 9, c: C.indigo, neuf: true });
+      g.texte(m[0], m[1] + 30, "t = 0,5", { c: C.indigo, gras: true, ancre: "middle", neuf: k === 5 });
+      if (k === 6) {
+        [[p0, "0,25"], [p1, "0,5"], [p2, "0,25"]].forEach(([p, w]) => {
+          g.ligne(...p, ...m, C.indigo, { w: 1.5, dash: "3 5" });
+          g.texte(p[0] + (p === p1 ? -60 : 12), p[1] - 14, "× " + w, { c: C.indigo, mono: true, t: 15, neuf: true });
+        });
+      }
+    }
+  },
+  anim(g, t) {
+    const s = Math.min(1, (t % 3.4) / 2.8);
+    const pts = []; for (let i = 0; i <= 60; i++) if (i / 60 <= s) pts.push(ecran(bez(i / 60)));
+    pts.forEach(p => g.point(...p, { r: 3.2, c: C.indigo }));
+    const b = ecran(bez(s));
+    g.point(...b, { r: 9, c: C.indigo });
+    g.texte(560, 40, "t = " + fr(s, 2), { c: C.indigo, mono: true, t: 16, ancre: "end" });
+  },
+},
+
+simu: {
+  fichier: "scripts/balistique.gd",
+  code: `static func acceleration(vit: Vector3, k: float) -> Vector3:
+\treturn G - k * vit.length() * vit
+
+static func simuler(p0: Vector3, v: Vector3, k: float, t_max: float, garder := 6) -> PackedVector3Array:
+\tvar dt := 1.0 / 60.0
+\tvar pts := PackedVector3Array([p0])
+\tvar pos := p0
+\tvar vit := v
+\tvar n := 0
+\twhile n * dt < t_max and pos.y > 0.0:
+\t\tvar a := acceleration(vit, k)
+\t\tpos += vit * dt + 0.5 * a * dt * dt
+\t\tvit += a * dt
+\t\tn += 1
+\t\tif n % garder == 0 or pos.y <= 0.0:
+\t\t\tpts.append(pos)
+\treturn pts`,
+  etapes: [
+    { l: [], titre: "Ce que fait ce bloc", texte: "Avec l'air, il n'y a plus de formule. On fait donc avancer le boulet par petits pas, comme un film image par image, et on note ses positions.",
+      ex: "Même tir que tout à l'heure, avec un frottement k = 0,012." },
+    { l: [1, 2], titre: "La force de l'air", texte: "L'air pousse dans le sens opposé au mouvement, et plus fort quand on va vite (proportionnel à la vitesse au carré). On l'ajoute à la gravité.",
+      ex: "|v| = √(20² + 15²) = 25<br>frein = 0,012 × 25 × (20 ; 15) = (6 ; 4,5)<br>a = (0 ; −9,81) − (6 ; 4,5) = (−6 ; −14,31)" },
+    { l: [5], titre: "La taille d'un pas", texte: "Un pas dure 1/60 de seconde, exactement comme le moteur physique de Godot. Comme ça, l'aperçu et le vrai boulet font le même calcul.",
+      ex: "dt = 0,0167 s" },
+    { l: [10, 11, 12, 13, 14], titre: "Un pas de simulation", texte: "À chaque tour : on calcule l'accélération, on déplace le boulet, on met à jour sa vitesse. On s'arrête quand il touche le sol.",
+      ex: `Ici : ${SIMU.n} pas avant de toucher le sol (${fr(SIMU.n / 60, 2)} s).`, anim: true },
+    { l: [15, 16], titre: "On ne garde pas tout", texte: "Garder chaque pas ferait trop de points. Le canon appelle simuler avec garder = 12 : un point toutes les 0,2 s, plus le point final.",
+      ex: `${SIMU.n} pas → ${SIMU.gardes.length} points gardés` },
+    { l: [17], titre: "Le résultat", texte: "Le boulet va moins loin et retombe plus raide que sans air (en gris). Les points gardés vont servir de points de contrôle à une B-spline.",
+      ex: `portée : ${fr(SIMU.gardes[SIMU.gardes.length - 1][0])} m avec air, ${fr(P2[0])} m sans air` },
+  ],
+  dessin(g, k) {
+    if (k === 1) {
+      const o = [200, 190], e = 6.5;
+      g.point(...o, { r: 8 });
+      g.fleche(...o, o[0] + 20 * e, o[1] - 15 * e, C.gris, { neuf: true }); g.texte(o[0] + 20 * e + 8, o[1] - 15 * e, "vitesse", { c: C.gris, t: 15 });
+      g.fleche(...o, o[0], o[1] + 9.81 * e, C.magenta, { neuf: true }); g.texte(o[0] + 8, o[1] + 9.81 * e + 4, "gravité", { c: C.magenta, t: 15 });
+      g.fleche(...o, o[0] - 6 * e, o[1] + 4.5 * e, C.ciel, { neuf: true }); g.texte(o[0] - 6 * e - 8, o[1] + 4.5 * e + 18, "frein de l'air", { c: C.ciel, t: 15, ancre: "end" });
+      g.fleche(...o, o[0] - 6 * e, o[1] + 14.31 * e, C.indigo, { neuf: true, w: 4 }); g.texte(o[0] - 6 * e - 10, o[1] + 14.31 * e + 4, "a (total)", { c: C.indigo, t: 16, gras: true, ancre: "end" });
+      g.texte(400, 120, "le frein est opposé", { c: C.encre, t: 17 });
+      g.texte(400, 145, "à la vitesse", { c: C.encre, t: 17 });
+      return;
+    }
+    sol(g);
+    if (k >= 5) { const pts = []; for (let i = 0; i <= 80; i++) pts.push(ecran(bez(i / 80))); g.courbe(pts, C.clair, { w: 2, dash: "4 6", neuf: k === 5 }); g.texte(X(P2[0]) - 4, Y(4), "sans air", { c: C.gris, t: 14, ancre: "end" }); }
+    g.point(...ecran(P0), { r: 7 });
+    if (k === 2) {
+      const pts = SIMU.tous.slice(0, 22).map(ecran);
+      pts.forEach((p, i) => g.point(...p, { r: 3, c: C.indigo, neuf: true }));
+      g.texte(X(4), Y(12), "un pas = 1/60 s", { c: C.indigo, t: 16, neuf: true });
+    }
+    if (k >= 4) {
+      SIMU.tous.forEach(p => g.point(...ecran(p), { r: 1.6, c: C.clair }));
+      SIMU.gardes.forEach(p => g.point(...ecran(p), { r: 6, c: C.indigo, neuf: k === 4 }));
+    }
+  },
+  anim(g, t) {
+    const n = Math.min(SIMU.tous.length, Math.floor((t % 4.5) * 60));
+    SIMU.tous.slice(0, n).forEach(p => g.point(...ecran(p), { r: 2.2, c: C.indigo }));
+    if (n) g.point(...ecran(SIMU.tous[n - 1]), { r: 8, c: C.indigo });
+    g.texte(560, 40, "pas n = " + n, { c: C.indigo, mono: true, t: 16, ancre: "end" });
+  },
+},
+
+bspline: {
+  fichier: "scripts/courbes.gd",
+  code: `static func bspline_segment(a: Vector3, b: Vector3, c: Vector3, d: Vector3, t: float) -> Vector3:
+\tvar t2 := t * t
+\tvar t3 := t2 * t
+\tvar u := 1.0 - t
+\treturn (u * u * u * a
+\t\t+ (3.0 * t3 - 6.0 * t2 + 4.0) * b
+\t\t+ (-3.0 * t3 + 3.0 * t2 + 3.0 * t + 1.0) * c
+\t\t+ t3 * d) / 6.0
+
+static func serrer(pts: PackedVector3Array) -> Array[Vector3]:
+\tvar res: Array[Vector3] = [pts[0], pts[0]]
+\tfor p in pts:
+\t\tres.append(p)
+\tres.append(pts[pts.size() - 1])
+\tres.append(pts[pts.size() - 1])
+\treturn res`,
+  etapes: [
+    { l: [], titre: "Ce que fait ce bloc", texte: "bspline_segment calcule un point d'un morceau de B-spline. serrer prépare les points pour que la courbe parte bien du canon.", ex: "Un morceau utilise 4 points voisins : a, b, c, d." },
+    { l: [1], titre: "4 points et un t", texte: "Comme pour la Bézier, t va de 0 à 1 le long du morceau.", ex: "a, b, c, d : 4 positions gardées par la simulation" },
+    { l: [2, 3, 4], titre: "Des calculs préparés", texte: "On calcule t², t³ et 1 − t une seule fois, pour les réutiliser dans la formule.", ex: "t = 0,5 → t² = 0,25   t³ = 0,125   u = 0,5" },
+    { l: [5, 6, 7, 8], titre: "Les poids au début (t = 0)", texte: "Chaque point reçoit un poids. Au début du morceau, c'est b qui tire le plus. d ne compte pas encore.", ex: "poids : a = 1/6   b = 4/6   c = 1/6   d = 0", tt: 0 },
+    { l: [5, 6, 7, 8], titre: "Au milieu (t = 0,5)", texte: "b et c tirent autant l'un que l'autre. La somme des poids vaut toujours 1.", ex: "poids : a = 1/48   b = 23/48   c = 23/48   d = 1/48", tt: .5 },
+    { l: [5, 6, 7, 8], titre: "À la fin (t = 1)", texte: "Maintenant c tire le plus et a ne compte plus. Le morceau suivant utilise b, c, d, e : il démarre exactement ici, sans cassure.", ex: "poids : a = 0   b = 1/6   c = 4/6   d = 1/6", tt: 1 },
+    { l: [10], titre: "Un problème", texte: "La B-spline ne passe pas par ses points. Avec les positions brutes, la courbe ne part pas de la bouche du canon.", ex: "Regardez l'écart au début et à la fin." },
+    { l: [11, 14, 15], titre: "La solution : répéter les bouts", texte: "On met 3 fois le premier point et 3 fois le dernier. Le morceau du début n'a alors que ce point à mélanger : la courbe y passe forcément.", ex: "[A, A, A, B, C, …, F, F, F]" },
+  ],
+  dessin(g, k) {
+    if (k <= 5) {
+      const P = [[70, 300], [190, 70], [420, 80], [570, 290]], noms = ["a", "b", "c", "d"];
+      g.courbe(P, C.clair, { w: 2 });
+      P.forEach((p, i) => { g.point(...p, { r: 8, neuf: k === 1 }); g.texte(p[0] + (i < 2 ? -22 : 14), p[1] + 6, noms[i], { gras: true, t: 20 }); });
+      if (k >= 3) {
+        const tt = BLOCS.bspline.etapes[k].tt;
+        const pts = []; for (let i = 0; i <= 60; i++) pts.push(segB(...P, i / 60));
+        g.courbe(pts, C.indigo, { w: 4, op: .3 });
+        const w = poidsB(tt), m = segB(...P, tt);
+        P.forEach((p, i) => w[i] > 0 && g.ligne(...p, ...m, C.indigo, { w: 1 + w[i] * 4, op: .35 + w[i] * .6 }));
+        g.point(...m, { r: 10, c: C.indigo, neuf: true });
+        w.forEach((v, i) => {
+          const x = 170 + i * 90;
+          g.rect(x, 380 - v * 90, 46, Math.max(v * 90, 2), C.indigo, { op: .85, neuf: true });
+          g.texte(x + 23, 400, noms[i], { ancre: "middle", gras: true, t: 16 });
+        });
+      }
+      return;
+    }
+    const Q = [[60, 350], [130, 190], [230, 110], [360, 95], [470, 150], [575, 300]];
+    const noms = "ABCDEF";
+    Q.forEach((p, i) => { g.point(...p, { r: 7 }); g.texte(p[0] + 10, p[1] - 10, noms[i], { gras: true }); });
+    const brute = bspline(Q, false);
+    g.courbe(brute, k === 6 ? C.magenta : C.clair, { w: 3.5, neuf: k === 6 });
+    if (k === 6) {
+      g.ligne(...Q[0], ...brute[0], C.magenta, { dash: "3 4", w: 2 });
+      g.texte(brute[0][0] + 12, brute[0][1] + 24, "écart", { c: C.magenta, t: 15 });
+      g.ligne(...Q[5], ...brute[brute.length - 1], C.magenta, { dash: "3 4", w: 2 });
+    } else {
+      g.courbe(bspline(serrer(Q), false), C.indigo, { w: 4, neuf: true });
+      g.texte(Q[0][0] + 14, Q[0][1] + 26, "× 3", { c: C.indigo, gras: true, neuf: true });
+      g.texte(Q[5][0] - 50, Q[5][1] + 30, "× 3", { c: C.indigo, gras: true, neuf: true });
+    }
+  },
+},
+
+boulet: {
+  fichier: "scripts/boulet.gd",
+  code: `func _physics_process(delta: float) -> void:
+\tvar depart := global_position
+\tvar a := Balistique.acceleration(vitesse, frottement)
+\tvar arrivee := depart + vitesse * delta + 0.5 * a * delta * delta
+\tvitesse += a * delta
+
+\t# Rayon entre deux positions : pas de boulet qui traverse une cible fine
+\tvar requete := PhysicsRayQueryParameters3D.create(depart, arrivee, 1)
+\tvar impact := get_world_3d().direct_space_state.intersect_ray(requete)
+\tif impact:
+\t\t_toucher(impact.position, impact.collider)
+\t\treturn
+\tglobal_position = arrivee`,
+  etapes: [
+    { l: [], titre: "Ce que fait ce bloc", texte: "Jusqu'ici on a dessiné l'aperçu. Ce bloc fait voler le vrai boulet, avec le même calcul, et détecte quand il touche quelque chose.", ex: "Exemple : un boulet à 60 m/s qui arrive sur une planche de 30 cm." },
+    { l: [1], titre: "Appelée 60 fois par seconde", texte: "Godot appelle cette fonction à chaque image physique. delta est le temps écoulé depuis la dernière fois.", ex: "delta = 1/60 s" },
+    { l: [2, 3], titre: "Où on est, et l'accélération", texte: "On note la position actuelle et on calcule l'accélération avec la même fonction que l'aperçu.", ex: "acceleration(vitesse, frottement)" },
+    { l: [4, 5], titre: "La position suivante", texte: "On calcule où sera le boulet à l'image suivante. À 60 m/s, il avance d'un mètre par image : il saute d'un point à l'autre.", ex: "60 m/s × 1/60 s = 1 m par image" },
+    { l: [8, 9], titre: "Le piège", texte: "Une planche de 30 cm peut tomber entre deux positions : le boulet la traverserait sans la voir. On lance donc un rayon entre départ et arrivée.", ex: "rayon de « départ » vers « arrivée »" },
+    { l: [10, 11, 12], titre: "Touché !", texte: "Si le rayon rencontre un objet, on déclenche l'impact à l'endroit exact du contact, et on arrête le boulet.", ex: "impact.position = point de contact" },
+    { l: [13], titre: "Sinon, on avance", texte: "Rien sur le chemin : le boulet prend sa nouvelle position, et tout recommence à l'image suivante.", ex: "global_position = arrivee" },
+  ],
+  dessin(g, k) {
+    const X2 = x => 60 + x * 64, yb = 210;
+    g.ligne(40, 300, 620, 300, C.clair, { w: 2 });
+    const cible = 3.45;
+    g.rect(X2(cible), 120, .3 * 64, 180, k >= 5 ? C.magenta : "#94a3b8", { rx: 3, neuf: false });
+    g.texte(X2(cible) + 10, 108, "planche 30 cm", { c: C.gris, t: 15, ancre: "middle" });
+    if (k <= 2) { g.point(X2(0), yb, { r: 10, c: C.indigo, neuf: k === 1 }); g.texte(X2(0), yb + 34, "départ", { c: C.gris, t: 14, ancre: "middle" }); }
+    if (k >= 2 && k <= 2) g.fleche(X2(0) + 14, yb, X2(.8), yb, C.magenta, { neuf: true });
+    if (k >= 3) {
+      for (let i = 0; i <= 3; i++) g.point(X2(i), yb, { r: i === 3 ? 10 : 6, c: C.indigo, op: i === 3 ? 1 : .35, neuf: k === 3 });
+      for (let i = 0; i < 3; i++) g.texte(X2(i + .5), yb - 18, "1 m", { c: C.gris, t: 14, ancre: "middle" });
+      if (k === 3) { g.point(X2(4), yb, { r: 10, c: "#fff", bord: C.indigo, neuf: true }); g.texte(X2(4), yb + 36, "arrivée ?", { c: C.indigo, t: 15, ancre: "middle", neuf: true }); g.texte(X2(3), yb + 36, "départ", { c: C.gris, t: 14, ancre: "middle" }); }
+    }
+    if (k >= 4) {
+      g.ligne(X2(3), yb, X2(4), yb, C.ciel, { w: 4, neuf: k === 4 });
+      g.point(X2(4), yb, { r: 10, c: "#fff", bord: C.indigo, op: k >= 5 ? .4 : 1 });
+      g.texte(X2(4) + 18, yb + 6, "rayon", { c: C.ciel, t: 16, gras: true, neuf: k === 4 });
+    }
+    if (k === 5) {
+      g.point(X2(cible) + 10, yb, { r: 20, c: C.magenta, op: .2, neuf: true });
+      g.point(X2(cible), yb, { r: 7, c: C.magenta, neuf: true });
+      g.texte(X2(cible), 340, "impact", { c: C.magenta, t: 20, gras: true, ancre: "middle", neuf: true });
+    }
+    if (k === 6) { g.texte(X2(5.6), yb - 30, "rien sur le rayon :", { c: C.gris, t: 15, ancre: "middle" }); g.texte(X2(5.6), yb - 8, "on avance", { c: C.gris, t: 15, ancre: "middle" }); }
+  },
+},
+
+boucle: {
+  fichier: "scripts/courbes.gd",
+  code: `static func bspline_point(pts: Array[Vector3], s: float, fermee: bool) -> Vector3:
+\tvar n := pts.size()
+\tvar i := mini(int(floor(s)), nb_segments(n, fermee) - 1)
+\tvar t := s - i
+\tif fermee:
+\t\treturn bspline_segment(pts[i % n], pts[(i + 1) % n], pts[(i + 2) % n], pts[(i + 3) % n], t)
+\treturn bspline_segment(pts[i], pts[i + 1], pts[i + 2], pts[i + 3], t)`,
+  etapes: [
+    { l: [], titre: "Ce que fait ce bloc", texte: "Une cible avance sur une boucle. s grandit avec le temps ; la fonction dit où est la cible pour ce s.", ex: "Exemple : 6 points de contrôle (n = 6), s = 4,3" },
+    { l: [1, 2], titre: "Combien de points", texte: "Avec une boucle fermée, il y a autant de morceaux que de points : 6 morceaux, numérotés de 0 à 5.", ex: "n = 6" },
+    { l: [3], titre: "Dans quel morceau ?", texte: "La partie entière de s donne le numéro du morceau.", ex: "i = floor(4,3) = 4 → morceau n° 4" },
+    { l: [4], titre: "Où dans le morceau ?", texte: "La partie après la virgule donne t : on est à 30 % du morceau.", ex: "t = 4,3 − 4 = 0,3" },
+    { l: [5, 6], titre: "Le modulo referme la boucle", texte: "Le morceau 4 utilise les points 4, 5, 6 et 7. Mais il n'y a que 6 points : le modulo fait repartir au début.", ex: "4 % 6 = 4   5 % 6 = 5   6 % 6 = 0   7 % 6 = 1" },
+    { l: [6], titre: "La cible tourne sans fin", texte: "Quand s dépasse 6, le jeu le ramène à 0 (fmod). La boucle est lisse partout, même au raccord.", ex: "_s = fmod(_s + vitesse * delta, 6)", anim: true },
+  ],
+  dessin(g, k) {
+    const P = [[130, 90], [320, 50], [520, 110], [530, 300], [320, 370], [110, 300]];
+    g.el("polygon", { points: P.join(" "), fill: "none", stroke: C.clair, "stroke-width": 2 });
+    g.courbe(bspline(P, true), C.sarcelle, { w: 3, op: k >= 4 && k < 5 ? .3 : 1 });
+    const actifs = k >= 4 && k < 5 ? [4, 5, 0, 1] : [];
+    P.forEach((p, i) => {
+      const on = actifs.includes(i);
+      g.point(...p, { r: on ? 11 : 7, c: on ? C.magenta : C.encre, neuf: on });
+      g.texte(p[0] + 14, p[1] - 12, "P" + i, { gras: true, c: on ? C.magenta : C.encre });
+    });
+    if (k >= 2 && k < 5) {
+      const seg = []; for (let j = 0; j <= 40; j++) seg.push(segB(P[4], P[5], P[0], P[1], j / 40));
+      g.courbe(seg, C.indigo, { w: 7, neuf: k === 2 });
+      g.texte(seg[20][0] + 14, seg[20][1] + 6, "morceau 4", { c: C.indigo, gras: true, neuf: k === 2 });
+    }
+    if (k >= 3 && k < 5) { const m = segB(P[4], P[5], P[0], P[1], .3); g.point(...m, { r: 11, c: C.indigo, bord: "#fff", neuf: k === 3 }); g.texte(m[0] - 10, m[1] + 32, "t = 0,3", { c: C.indigo, gras: true, ancre: "end", neuf: k === 3 }); }
+    g.__P = P;
+  },
+  anim(g, t) {
+    const P = [[130, 90], [320, 50], [520, 110], [530, 300], [320, 370], [110, 300]];
+    const s = (t * .6) % 6, i = Math.floor(s);
+    const m = segB(P[i], P[(i + 1) % 6], P[(i + 2) % 6], P[(i + 3) % 6], s - i);
+    g.point(...m, { r: 14, c: "none", bord: C.magenta });
+    g.point(...m, { r: 5, c: C.magenta });
+    g.texte(320, 220, "s = " + fr(s, 2), { c: C.magenta, mono: true, t: 18, ancre: "middle" });
+  },
+},
+
+rail: {
+  fichier: "scripts/rail_camera.gd",
+  code: `for i in nb + 1:
+\tvar angle := TAU * i / nb
+\tvar p := centre + Vector3(cos(angle) * rayon, 7.0 + 4.0 * sin(2.0 * angle), sin(angle) * rayon)
+\t# Tangente au cercle ; longueur 4/3 tan(pi / 2n) R pour approcher un arc de cercle
+\tvar tangente := Vector3(-sin(angle), 0.0, cos(angle)) * rayon * 4.0 / 3.0 * tan(PI / (2.0 * nb))
+\tc.add_point(p, -tangente, tangente)`,
+  etapes: [
+    { l: [], titre: "Ce que fait ce bloc", texte: "On construit le chemin de la caméra : un cercle autour de la scène, qui monte et descend. Godot relie les points par des Bézier cubiques.", ex: "nb = 6 points, rayon = 34 m. Vue de dessus →" },
+    { l: [1, 2], titre: "6 angles réguliers", texte: "On fait le tour en 6 étapes de 60°. Le 7e point est égal au premier, pour fermer le tour.", ex: "angle = 0°, 60°, 120°, 180°, 240°, 300°, 360°" },
+    { l: [3], titre: "La position de chaque point", texte: "cos et sin placent le point sur le cercle. La hauteur varie avec sin(2·angle) : la caméra monte et descend deux fois par tour.", ex: "hauteurs : 7 · 10,5 · 3,5 · 7 · 10,5 · 3,5 m" },
+    { l: [4, 5], titre: "Les poignées", texte: "Une Bézier cubique a 2 poignées par point. Elles suivent la tangente au cercle. Leur longueur vient d'une formule classique pour imiter un arc de cercle.", ex: "h = 4/3 × tan(15°) × 34 = 12,1 m" },
+    { l: [6], titre: "Ajouter le point", texte: "add_point prend la position, la poignée d'entrée et celle de sortie. Le résultat (en vert) se confond presque avec le vrai cercle (pointillés).", ex: "c.add_point(p, -tangente, tangente)" },
+  ],
+  dessin(g, k) {
+    const cx = 320, cy = 215, R = 165, n = 6, H = R * 4 / 3 * Math.tan(Math.PI / (2 * n));
+    const hauteurs = ["7", "10,5", "3,5", "7", "10,5", "3,5"];
+    g.el("circle", { cx, cy, r: R, fill: "none", stroke: C.clair, "stroke-width": 2, "stroke-dasharray": "5 7" });
+    g.point(cx, cy, { r: 4, c: C.gris }); g.texte(cx, cy + 24, "scène", { c: C.gris, t: 14, ancre: "middle" });
+    const pts = [], tg = [];
+    for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; pts.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R]); tg.push([-Math.sin(a) * H, Math.cos(a) * H]); }
+    if (k >= 1) pts.forEach((p, i) => {
+      if (k === 1) g.ligne(cx, cy, ...p, C.clair, { w: 1.5, neuf: true });
+      g.point(...p, { r: 7, neuf: k === 1 });
+      if (k === 1) g.texte(p[0] + (p[0] > cx ? 12 : -12), p[1] + (p[1] > cy ? 22 : -10), (60 * i) + "°", { c: C.indigo, t: 15, ancre: p[0] > cx ? "start" : "end", neuf: true });
+      if (k >= 2) g.texte(p[0] + (p[0] >= cx ? 12 : -12), p[1] + (p[1] > cy ? 24 : -12), hauteurs[i] + " m", { c: C.sarcelle, t: 15, ancre: p[0] >= cx ? "start" : "end", neuf: k === 2 });
+    });
+    if (k >= 3) pts.forEach((p, i) => {
+      g.ligne(p[0] - tg[i][0], p[1] - tg[i][1], p[0] + tg[i][0], p[1] + tg[i][1], C.indigo, { w: 2, neuf: k === 3 });
+      g.point(p[0] - tg[i][0], p[1] - tg[i][1], { r: 4, c: C.indigo }); g.point(p[0] + tg[i][0], p[1] + tg[i][1], { r: 4, c: C.indigo });
+    });
+    if (k >= 4) {
+      let d = `M${pts[0]}`;
+      for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; d += ` C${a[0] + tg[i][0]},${a[1] + tg[i][1]} ${b[0] - tg[(i + 1) % n][0]},${b[1] - tg[(i + 1) % n][1]} ${b[0]},${b[1]}`; }
+      g.el("path", { d, fill: "none", stroke: C.sarcelle, "stroke-width": 4 }, "dessine");
+    }
+  },
+},
+
+recul: {
+  fichier: "scripts/canon.gd",
+  code: `_recul.add_point(Vector2(0.0, 0.0))
+_recul.add_point(Vector2(0.1, 1.0))
+_recul.add_point(Vector2(1.0, 0.0))
+
+func _process(delta: float) -> void:
+\t_t_recul = minf(_t_recul + delta / 0.35, 1.0)
+\t_tube.position.z = _recul.sample(_t_recul) * 0.3`,
+  etapes: [
+    { l: [], titre: "Ce que fait ce bloc", texte: "Une Curve Godot est une courbe 1D : pour chaque instant, elle donne une valeur. Ici, de combien le canon recule après un tir.", ex: "x = temps (de 0 à 1), y = recul (de 0 à 1)" },
+    { l: [1, 2, 3], titre: "3 points suffisent", texte: "Au repos au départ, recul maximum très vite (à 10 % du temps), puis retour doux. Godot lisse entre les points.", ex: "(0 ; 0)   (0,1 ; 1)   (1 ; 0)" },
+    { l: [5, 6], titre: "Le temps du recul", texte: "Le tir remet _t_recul à 0. À chaque image il avance : en 0,35 s il arrive à 1, et reste bloqué là.", ex: "après 0,035 s : _t_recul = 0,1" },
+    { l: [7], titre: "Lire la courbe (t = 0,05)", texte: "sample lit la courbe. On multiplie par 0,3 pour avoir des mètres : le recul maximum fait 30 cm.", ex: "sample(0,05) = 0,5 → recul de 15 cm", tt: .05 },
+    { l: [7], titre: "Le pic (t = 0,1)", texte: "Le canon est tout au fond.", ex: "sample(0,1) = 1 → recul de 30 cm", tt: .1 },
+    { l: [7], titre: "Le retour (t = 0,55)", texte: "Le canon revient doucement. Pour changer la sensation du tir, il suffit de bouger les points, sans toucher au reste du code.", ex: "sample(0,55) = 0,5 → recul de 15 cm", tt: .55, anim: true },
+  ],
+  dessin(g, k) {
+    const XR = x => 70 + x * 500, YR = y => 280 - y * 200;
+    g.ligne(70, 280, 590, 280, C.clair, { w: 2 }); g.ligne(70, 60, 70, 280, C.clair, { w: 2 });
+    g.texte(585, 302, "temps", { c: C.gris, t: 14, ancre: "end" }); g.texte(80, 60, "recul", { c: C.gris, t: 14 });
+    const f = courbeRecul;
+    if (k >= 1) {
+      const pts = []; for (let i = 0; i <= 200; i++) pts.push([XR(i / 200), YR(f(i / 200))]);
+      g.courbe(pts, C.indigo, { w: 3.5, neuf: k === 1 });
+      [[0, 0], [.1, 1], [1, 0]].forEach(p => g.point(XR(p[0]), YR(p[1]), { r: 7, neuf: k === 1 }));
+    }
+    if (k === 2) { g.ligne(XR(0), 300, XR(1), 300, C.magenta, { w: 3, neuf: true }); g.texte(XR(.5), 322, "0,35 s", { c: C.magenta, t: 15, ancre: "middle", neuf: true }); }
+    const tt = BLOCS.recul.etapes[k].tt;
+    canonRecul(g, tt !== undefined ? f(tt) : 0);
+    if (tt !== undefined && !BLOCS.recul.etapes[k].anim) {
+      g.ligne(XR(tt), 280, XR(tt), YR(f(tt)), C.magenta, { w: 1.5, dash: "3 4" });
+      g.point(XR(tt), YR(f(tt)), { r: 10, c: C.magenta, neuf: true });
+    }
+  },
+  anim(g, t) {
+    const XR = x => 70 + x * 500, YR = y => 280 - y * 200;
+    const x = Math.min(1, (t % 2) / 1.4), y = courbeRecul(x);
+    g.point(XR(x), YR(y), { r: 10, c: C.magenta });
+    canonRecul(g, y, true);
+  },
+},
+};
+
+// Curve Godot à tangentes nulles : interpolation d'Hermite = smoothstep entre deux points
+const lisse = u => u * u * (3 - 2 * u);
+const courbeRecul = x => x < .1 ? lisse(x / .1) : 1 - lisse((x - .1) / .9);
+function canonRecul(g, y, cache) {
+  const x0 = 240 - y * 60;
+  g.rect(x0, 345, 190, 26, "#334155", { rx: 13 });
+  g.rect(430, 336, 8, 44, C.ciel, { rx: 3 });
+  if (!cache) g.texte(250, 400, "recul : " + Math.round(y * 30) + " cm", { c: C.gris, t: 15 });
+}
+
+// ---------- construction des diapos de code ----------
+function colorer(src) {
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const re = /(#.*$)|("[^"]*")|\b(static|func|var|const|return|if|else|elif|for|in|while|and|or|not|extends)\b|\b(\d+\.?\d*)\b|\b([A-Za-z_]\w*)(?=\()/gm;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    out += `<span class="${m[1] ? "cm" : m[2] ? "s" : m[3] ? "k" : m[4] ? "n" : "f"}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+document.querySelectorAll(".code-diapo").forEach(s => {
+  const b = BLOCS[s.dataset.code];
+  const lignes = b.code.split("\n").map((l, i) => `<div class="ligne" data-n="${i + 1}"><span class="num">${i + 1}</span><span class="txt">${colorer(l) || " "}</span></div>`).join("");
+  s.insertAdjacentHTML("beforeend", `
+    <div class="code-slide">
+      <div class="code" data-a style="--i:1"><div class="fichier"><i></i><i></i><i></i>&nbsp;${b.fichier}</div>${lignes}</div>
+      <div class="droite">
+        <div class="illu" data-a style="--i:2"><svg viewBox="0 0 640 440"><g class="fond"></g><g class="vivant"></g></svg></div>
+        <div class="explic" data-a style="--i:3"><div class="pas"></div><h3></h3><p></p><div class="ex"></div></div>
+        <div class="points">${b.etapes.map(() => "<span></span>").join("")}</div>
+      </div>
+    </div>`);
+  s.etape = 0;
+});
+
+function afficherEtape(s) {
+  const b = BLOCS[s.dataset.code], k = s.etape, e = b.etapes[k];
+  const code = s.querySelector(".code");
+  code.classList.toggle("focus", e.l.length > 0);
+  code.querySelectorAll(".ligne").forEach(l => l.classList.toggle("on", e.l.includes(+l.dataset.n)));
+  const ex = s.querySelector(".explic");
+  ex.classList.add("change");
+  setTimeout(() => {
+    ex.querySelector(".pas").textContent = k === 0 ? "VUE D'ENSEMBLE" : `ÉTAPE ${k} / ${b.etapes.length - 1}`;
+    ex.querySelector("h3").textContent = e.titre;
+    ex.querySelector("p").textContent = e.texte;
+    ex.querySelector(".ex").innerHTML = e.ex;
+    ex.classList.remove("change");
+  }, 180);
+  s.querySelectorAll(".points span").forEach((p, i) => p.classList.toggle("fait", i <= k));
+  const fond = s.querySelector(".fond");
+  fond.innerHTML = "";
+  s.querySelector(".vivant").innerHTML = "";
+  b.dessin(outils(fond), k);
+}
+
+// ---------- navigation ----------
+const slides = [...document.querySelectorAll(".slide")];
+const scene = document.getElementById("scene"), notes = document.getElementById("notes");
+let courant = 0;
+slides.forEach((s, i) => s.insertAdjacentHTML("beforeend", `<div class="pied"><span>Canon et courbes · Modélisation de scènes numérisées</span><span>${i + 1} / ${slides.length}</span></div>`));
+
+function ajuster() {
+  const k = Math.min(innerWidth / 1600, innerHeight / 900);
+  scene.style.transform = `scale(${k}) translate(-50%, -50%)`;
+}
+addEventListener("resize", ajuster); ajuster();
+
+function aller(n, etape = 0) {
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => { s.classList.toggle("active", i === n); s.classList.toggle("passee", i < n); });
+  courant = n;
+  const s = slides[n];
+  if (s.dataset.code) { s.etape = etape < 0 ? BLOCS[s.dataset.code].etapes.length - 1 : etape; afficherEtape(s); }
+  majEtat();
+}
+function majEtat() {
+  const s = slides[courant];
+  history.replaceState(null, "", "#" + (courant + 1) + (s.dataset.code ? "." + s.etape : ""));
+  document.getElementById("progres").style.width = ((courant + 1) / slides.length * 100) + "%";
+  const a = s.querySelector("aside.notes");
+  notes.textContent = (courant + 1) + " / " + slides.length + "   " + (a ? a.textContent : s.dataset.code ? "Dérouler les étapes avec la flèche droite." : "");
+}
+function suivant() {
+  const s = slides[courant];
+  if (s.dataset.code && s.etape < BLOCS[s.dataset.code].etapes.length - 1) { s.etape++; afficherEtape(s); majEtat(); }
+  else aller(courant + 1);
+}
+function precedent() {
+  const s = slides[courant];
+  if (s.dataset.code && s.etape > 0) { s.etape--; afficherEtape(s); majEtat(); }
+  else aller(courant - 1, -1);
+}
+addEventListener("keydown", e => {
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) suivant();
+  else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) precedent();
+  else if (e.key === "Home") aller(0);
+  else if (e.key === "End") aller(slides.length - 1);
+  else if (e.key.toLowerCase() === "n") notes.classList.toggle("visible");
+  else if (e.key.toLowerCase() === "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+addEventListener("click", e => { if (!notes.contains(e.target)) (e.clientX > innerWidth / 3 ? suivant : precedent)(); });
+
+// ---------- animations des diapos d'intro ----------
+const introBez = (() => {
+  const svg = document.getElementById("intro-bezier"), g = outils(svg);
+  const P = [[60, 380], [170, 60], [470, 60], [580, 380]];
+  g.courbe(P, C.clair, { w: 2 });
+  P.forEach((p, i) => { g.point(...p, { r: 7 }); g.texte(p[0] + (i < 2 ? -32 : 14), p[1] + 6, "P" + i, { gras: true }); });
+  const vivant = g.el("g", {});
+  return t => {
+    vivant.innerHTML = ""; const v = outils(vivant);
+    const s = Math.min(1, (t % 4) / 3.2);
+    const a = [lerp(P[0], P[1], s), lerp(P[1], P[2], s), lerp(P[2], P[3], s)];
+    const b = [lerp(a[0], a[1], s), lerp(a[1], a[2], s)], m = lerp(b[0], b[1], s);
+    const pts = []; for (let i = 0; i <= 60; i++) { const u = s * i / 60, q = [lerp(P[0], P[1], u), lerp(P[1], P[2], u), lerp(P[2], P[3], u)], r = [lerp(q[0], q[1], u), lerp(q[1], q[2], u)]; pts.push(lerp(r[0], r[1], u)); }
+    v.courbe(pts, C.indigo, { w: 4 });
+    v.courbe(a, C.sarcelle, { w: 1.5 }); a.forEach(p => v.point(...p, { r: 4.5, c: C.sarcelle }));
+    v.courbe(b, C.magenta, { w: 1.5 }); b.forEach(p => v.point(...p, { r: 4.5, c: C.magenta }));
+    v.point(...m, { r: 9, c: C.indigo });
+    v.texte(320, 420, "t = " + fr(s, 2), { c: C.indigo, mono: true, t: 17, ancre: "middle" });
+  };
+})();
+const introB = (() => {
+  const svg = document.getElementById("intro-bspline"), g = outils(svg);
+  const base = [[30, 300], [100, 140], [170, 320], [240, 120], [310, 300], [380, 130], [450, 310], [520, 140], [610, 290]];
+  return t => {
+    svg.innerHTML = "";
+    const P = base.map(p => p.slice());
+    P[4][1] = 220 + Math.sin(t * 1.6) * 150;
+    g.courbe(P, C.clair, { w: 1.5 });
+    const n = P.length;
+    for (let i = 0; i < n - 3; i++) {
+      const morceau = []; for (let k = 0; k <= 30; k++) morceau.push(segB(P[i], P[i + 1], P[i + 2], P[i + 3], k / 30));
+      g.courbe(morceau, i >= 1 && i <= 4 ? C.magenta : C.indigo, { w: 4 });
+    }
+    P.forEach((p, i) => g.point(...p, { r: i === 4 ? 10 : 6, c: i === 4 ? C.magenta : C.encre }));
+    g.texte(P[4][0], P[4][1] + (P[4][1] > 220 ? 34 : -20), "on bouge ce point", { c: C.magenta, t: 15, ancre: "middle" });
+  };
+})();
+const titreCourbe = document.getElementById("titre-courbe"), titreBoulet = document.getElementById("titre-boulet");
+
+const debut = performance.now();
+function boucle(now) {
+  const t = (now - debut) / 1000, s = slides[courant];
+  if (courant === 0) {
+    const L = titreCourbe.getTotalLength(), u = ((t % 3.5) / 3.5);
+    const p = titreCourbe.getPointAtLength(u * L);
+    titreBoulet.setAttribute("cx", p.x); titreBoulet.setAttribute("cy", p.y);
+  }
+  if (s.contains(document.getElementById("intro-bezier"))) introBez(t);
+  if (s.contains(document.getElementById("intro-bspline"))) introB(t);
+  if (s.dataset.code) {
+    const b = BLOCS[s.dataset.code], e = b.etapes[s.etape];
+    if (e.anim && b.anim) { const v = s.querySelector(".vivant"); v.innerHTML = ""; b.anim(outils(v), t); }
+  }
+  requestAnimationFrame(boucle);
+}
+requestAnimationFrame(boucle);
+
+const h = location.hash.slice(1).split(".");
+aller((parseInt(h[0]) || 1) - 1, parseInt(h[1]) || 0);
+</script>
+</body>
+</html>
