@@ -152,3 +152,5 @@ func _process(_delta: float) -> void:
 		else "frottement de l'air : B-spline cubique sur la simulation (%d points)" % canon.controles.size()
 	_texte.text = "Trajectoire : %s\nVitesse initiale : %d m/s (molette)\nCibles touchées : %d\n\nClic : tirer   F : frottement   C : caméra sur rail   V : vue de côté   Échap : libérer la souris" \
 		% [mode, canon.vitesse, score]
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		_texte.text += "\n\nCliquez dans le jeu pour prendre la souris"

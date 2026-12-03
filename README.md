@@ -22,6 +22,20 @@ Commandes :
 | C | caméra sur rail |
 | Échap | libérer la souris |
 
+## Jouer dans le navigateur et présenter
+
+Le jeu est aussi exporté pour le web dans `presentation/jeu/` (rendu Compatibility, WebGL 2), et la présentation `vulgarise.html` l'intègre sur la diapo « Démo ».
+
+Double-cliquer sur `Presenter.bat` : il lance un petit serveur local (`presentation/presenter.ps1`, rien à installer) et ouvre la présentation sur http://localhost:8642. Ouverte directement depuis le fichier, la présentation marche aussi, mais sans le jeu : un export web a besoin d'être servi en HTTP.
+
+Dans la présentation : flèches pour avancer, N pour les notes, F pour le plein écran. Pendant le jeu, les flèches changent toujours de diapo.
+
+Pour refaire l'export (modèles d'export web de Godot 4.7.2 installés) :
+
+```
+godot --headless --path . --export-release "Web" presentation/jeu/index.html
+```
+
 ## Ce que fait le code
 
 **Le tir sans frottement.** Sous gravité seule, la position du boulet est `p(t) = p0 + v t + g t²/2`, un polynôme de degré 2. C'est donc exactement une courbe de Bézier quadratique, avec `P0 = p0`, `P1 = p0 + v T/2` et `P2 = p0 + v T + g T²/2`, où `T` est la durée du vol jusqu'au sol. Trois points suffisent à décrire tout le tir.
@@ -48,7 +62,9 @@ scripts/
   rail_camera.gd    caméra sur rail et rail extrudé
   joueur.gd         déplacement FPS
   main.gd           construction de la scène et interface
-presentation/       index.html : diaporama de l'oral ; vulgarise.html : le code expliqué ligne par ligne
+presentation/       vulgarise.html : le code expliqué ligne par ligne ; index.html : première version
+  jeu/              export web du jeu
+Presenter.bat       serveur local + ouverture de la présentation
 ```
 
 Toute la scène est construite par le code dans `main.gd`, ce qui permet de lire le projet sans passer par l'éditeur.

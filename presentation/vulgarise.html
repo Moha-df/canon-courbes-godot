@@ -66,6 +66,7 @@ b { font-weight: 700; }
 /* --- diapos de code commenté --- */
 .code-slide { display: grid; grid-template-columns: 820px 1fr; gap: 34px; height: 650px; }
 .code { background: #0f172a; border-radius: 16px; padding: 20px 0; font-family: "Fragment", monospace; font-size: 17.5px; line-height: 1.5; color: #cbd5e1; overflow: hidden; box-shadow: 0 20px 44px -26px #0f172a; align-self: start; }
+.code.petit { font-size: 15px; }
 .code .fichier { padding: 0 24px 14px; margin-bottom: 10px; border-bottom: 1px solid #1e293b; font-size: 14px; color: #64748b; display: flex; gap: 8px; align-items: center; }
 .code .fichier i { width: 10px; height: 10px; border-radius: 50%; background: #334155; display: inline-block; }
 .ligne { display: grid; grid-template-columns: 46px 1fr; padding: 1px 20px 1px 0; border-left: 3px solid transparent; transition: opacity .35s, background .35s, border-color .35s; }
@@ -105,14 +106,24 @@ svg .fondu { animation: fondu .6s ease both; }
 @keyframes fondu { from { opacity: 0; } }
 svg text { font-family: "Atkinson", sans-serif; }
 
+/* démo : le jeu exporté pour le web */
+.demo { position: relative; height: 620px; border-radius: 16px; overflow: hidden; background: #0f172a; box-shadow: 0 24px 50px -28px #0f172a; }
+.demo iframe { width: 100%; height: 100%; border: 0; display: block; }
+.demo-voile { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; padding: 40px;
+  background: linear-gradient(#0f172ad0, #0f172ae8), url(img/fps.png) center / cover; color: #e2e8f0; transition: opacity .4s var(--ease); }
+.demo-voile.cache { opacity: 0; pointer-events: none; }
+.demo-voile p { font-size: 20px; max-width: 900px; color: #cbd5e1; }
+.demo-voile .petit { font-size: 17px; color: #94a3b8; }
+.demo-voile button { font-family: "Schibsted", sans-serif; font-size: 26px; font-weight: 700; color: #fff; background: var(--indigo); border: 0; border-radius: 99px; padding: 16px 38px; cursor: pointer;
+  box-shadow: 0 14px 30px -12px #4f46e5; transition: transform .3s var(--ease), box-shadow .3s; }
+.demo-voile button:hover { transform: translateY(-2px); box-shadow: 0 18px 34px -12px #4f46e5; }
+.demo-voile button:disabled { background: #334155; box-shadow: none; cursor: default; transform: none; }
+
 #progres { position: fixed; left: 0; top: 0; height: 3px; background: var(--indigo); transition: width .5s var(--ease); z-index: 10; }
 #notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 36vh; overflow: auto; background: #121a2ff2; color: #e2e8f0; padding: 16px 26px 22px; font-size: 18px; line-height: 1.5; display: none; z-index: 20; }
 #notes.visible { display: block; }
 aside.notes { display: none; }
 
-@media (prefers-reduced-motion: reduce) {
-  .slide, .slide [data-a], svg * { transition: none !important; animation: none !important; opacity: 1; stroke-dashoffset: 0; }
-}
 </style>
 </head>
 <body>
@@ -188,16 +199,19 @@ aside.notes { display: none; }
 </section>
 
 <section class="slide code-diapo" data-code="vol">
-  <p class="etiquette">Code · 1 / 8</p><h2>Combien de temps le boulet vole ?</h2>
+  <p class="etiquette">Code · 1 / 9</p><h2>Combien de temps le boulet vole ?</h2>
 </section>
 <section class="slide code-diapo" data-code="controle">
-  <p class="etiquette">Code · 2 / 8</p><h2>Trouver les 3 points de la Bézier</h2>
+  <p class="etiquette">Code · 2 / 9</p><h2>Trouver les 3 points de la Bézier</h2>
 </section>
 <section class="slide code-diapo" data-code="simu">
-  <p class="etiquette">Code · 3 / 8</p><h2>Avec l'air : simuler pas à pas</h2>
+  <p class="etiquette">Code · 3 / 9</p><h2>Avec l'air : simuler pas à pas</h2>
 </section>
 <section class="slide code-diapo" data-code="bspline">
-  <p class="etiquette">Code · 4 / 8</p><h2>Lisser avec une B-spline</h2>
+  <p class="etiquette">Code · 4 / 9</p><h2>Lisser avec une B-spline</h2>
+</section>
+<section class="slide code-diapo" data-code="apercu">
+  <p class="etiquette">Code · 5 / 9</p><h2>Tout assembler : les pointillés du canon</h2>
 </section>
 
 <section class="slide">
@@ -211,7 +225,7 @@ aside.notes { display: none; }
 </section>
 
 <section class="slide code-diapo" data-code="boulet">
-  <p class="etiquette">Code · 5 / 8</p><h2>Faire voler le vrai boulet</h2>
+  <p class="etiquette">Code · 6 / 9</p><h2>Faire voler le vrai boulet</h2>
 </section>
 
 <section class="slide">
@@ -227,13 +241,13 @@ aside.notes { display: none; }
 </section>
 
 <section class="slide code-diapo" data-code="boucle">
-  <p class="etiquette">Code · 6 / 8</p><h2>Une cible qui tourne en boucle</h2>
+  <p class="etiquette">Code · 7 / 9</p><h2>Une cible qui tourne en boucle</h2>
 </section>
 <section class="slide code-diapo" data-code="rail">
-  <p class="etiquette">Code · 7 / 8</p><h2>Le rail de la caméra</h2>
+  <p class="etiquette">Code · 8 / 9</p><h2>Le rail de la caméra</h2>
 </section>
 <section class="slide code-diapo" data-code="recul">
-  <p class="etiquette">Code · 8 / 8</p><h2>Le recul du canon</h2>
+  <p class="etiquette">Code · 9 / 9</p><h2>Le recul du canon</h2>
 </section>
 
 <section class="slide">
@@ -249,9 +263,23 @@ aside.notes { display: none; }
   <aside class="notes">A et B : une idée chacun, puis la démo.</aside>
 </section>
 
+<section class="slide">
+  <p class="etiquette" data-a>Démo</p>
+  <h2 data-a style="--i:1">Le jeu, directement dans la présentation</h2>
+  <div class="demo" data-a style="--i:2">
+    <iframe id="jeu" title="Jeu Canon et courbes" allow="autoplay; fullscreen"></iframe>
+    <div class="demo-voile" id="demo-voile">
+      <button id="demo-lancer">Lancer le jeu</button>
+      <p>Clic dans le jeu : viser et tirer · Molette : vitesse · F : frottement · V : vue de côté · C : caméra sur rail · Échap : rendre la souris</p>
+      <p class="petit" id="demo-info">Les flèches ← → changent toujours de diapo, même pendant le jeu.</p>
+    </div>
+  </div>
+  <aside class="notes">A : tir sans air, touche V pour voir le triangle de la Bézier de côté. Puis F : la courbe devient une B-spline, la parabole grise reste pour comparer. B : touche C pour la caméra sur rail. Échap rend la souris, flèche droite pour finir.</aside>
+</section>
+
 <section class="slide" style="display:flex;flex-direction:column;justify-content:center">
   <h1 data-a>Merci.</h1>
-  <p class="gris" data-a style="--i:1;margin-top:22px">Place à la démo, puis aux questions.</p>
+  <p class="gris" data-a style="--i:1;margin-top:22px">Des questions ?</p>
   <p class="gris petit" data-a style="--i:2;margin-top:30px;font-family:Fragment,monospace">github.com/Moha-df/canon-courbes-godot</p>
 </section>
 
@@ -338,6 +366,7 @@ const SIMU = (() => {
   }
   return { tous, gardes, n };
 })();
+const ecranA = p => [50 + p[0] * 8.6, 420 - p[1] * 15];  // échelle plus haute pour le bloc « assembler »
 const serrer = p => [p[0], p[0], ...p, p[p.length - 1], p[p.length - 1]];
 
 // ---------- les blocs de code commentés ----------
@@ -409,8 +438,8 @@ static func bezier2(p0: Vector3, p1: Vector3, p2: Vector3, t: float) -> Vector3:
       ex: "t = 0,5   u = 0,5" },
     { l: [8], titre: "Le mélange des 3 points", texte: "Chaque point reçoit un poids. Au milieu, P1 compte deux fois plus que les autres. Les poids font toujours 1 au total.",
       ex: `poids : u² = 0,25   2ut = 0,5   t² = 0,25<br>point = (${fr(bez(.5)[0])} ; ${fr(bez(.5)[1])})  ← la physique donne la même chose` },
-    { l: [8], titre: "Toute la trajectoire", texte: "En faisant varier t de 0 à 1, on obtient tous les points. Le canon appelle bezier2 61 fois pour dessiner les pointillés.",
-      ex: "for i in 61 : bezier2(P0, P1, P2, i / 60.0)", anim: true },
+    { l: [8], titre: "Toute la trajectoire", texte: "En faisant varier t de 0 à 1, on obtient tous les points. Pour les pointillés, le canon appelle echantillonner_bezier2, qui appelle bezier2 61 fois.",
+      ex: "echantillonner_bezier2(controles, 60)<br>→ bezier2 pour t = 0, 1/60, 2/60, …, 1", anim: true },
   ],
   dessin(g, k) {
     sol(g);
@@ -474,10 +503,14 @@ static func simuler(p0: Vector3, v: Vector3, k: float, t_max: float, garder := 6
       ex: "Même tir que tout à l'heure, avec un frottement k = 0,012." },
     { l: [1, 2], titre: "La force de l'air", texte: "L'air pousse dans le sens opposé au mouvement, et plus fort quand on va vite (proportionnel à la vitesse au carré). On l'ajoute à la gravité.",
       ex: "|v| = √(20² + 15²) = 25<br>frein = 0,012 × 25 × (20 ; 15) = (6 ; 4,5)<br>a = (0 ; −9,81) − (6 ; 4,5) = (−6 ; −14,31)" },
+    { l: [4], titre: "Les entrées", texte: "Le départ et la vitesse du tir, le frottement k, une durée maximale t_max (au cas où le boulet ne retomberait jamais) et garder, qu'on verra plus bas.",
+      ex: "Appel du canon : simuler(p0, v, 0.012, 6.0, 12)" },
     { l: [5], titre: "La taille d'un pas", texte: "Un pas dure 1/60 de seconde, exactement comme le moteur physique de Godot. Comme ça, l'aperçu et le vrai boulet font le même calcul.",
       ex: "dt = 0,0167 s" },
-    { l: [10, 11, 12, 13, 14], titre: "Un pas de simulation", texte: "À chaque tour : on calcule l'accélération, on déplace le boulet, on met à jour sa vitesse. On s'arrête quand il touche le sol.",
-      ex: `Ici : ${SIMU.n} pas avant de toucher le sol (${fr(SIMU.n / 60, 2)} s).`, anim: true },
+    { l: [6, 7, 8, 9], titre: "L'état de départ", texte: "pts est la liste des positions notées : elle commence par le départ. pos et vit sont la position et la vitesse qui vont changer à chaque pas. n compte les pas.",
+      ex: "pts = [p0]   pos = (0 ; 1,5)   vit = (20 ; 15)   n = 0" },
+    { l: [10, 11, 12, 13, 14], titre: "Un pas de simulation", texte: "À chaque tour : on calcule l'accélération, on déplace le boulet, on met à jour sa vitesse. On s'arrête quand il touche le sol (pos.y ≤ 0) ou au bout de t_max.",
+      ex: `pos += v·dt + ½·a·dt²  (formule exacte si a ne change pas)<br>Ici : ${SIMU.n} pas avant le sol (${fr(SIMU.n / 60, 2)} s).`, anim: true },
     { l: [15, 16], titre: "On ne garde pas tout", texte: "Garder chaque pas ferait trop de points. Le canon appelle simuler avec garder = 12 : un point toutes les 0,2 s, plus le point final.",
       ex: `${SIMU.n} pas → ${SIMU.gardes.length} points gardés` },
     { l: [17], titre: "Le résultat", texte: "Le boulet va moins loin et retombe plus raide que sans air (en gris). Les points gardés vont servir de points de contrôle à une B-spline.",
@@ -496,16 +529,22 @@ static func simuler(p0: Vector3, v: Vector3, k: float, t_max: float, garder := 6
       return;
     }
     sol(g);
-    if (k >= 5) { const pts = []; for (let i = 0; i <= 80; i++) pts.push(ecran(bez(i / 80))); g.courbe(pts, C.clair, { w: 2, dash: "4 6", neuf: k === 5 }); g.texte(X(P2[0]) - 4, Y(4), "sans air", { c: C.gris, t: 14, ancre: "end" }); }
+    if (k >= 7) { const pts = []; for (let i = 0; i <= 80; i++) pts.push(ecran(bez(i / 80))); g.courbe(pts, C.clair, { w: 2, dash: "4 6", neuf: k === 7 }); g.texte(X(P2[0]) - 4, Y(4), "sans air", { c: C.gris, t: 14, ancre: "end" }); }
     g.point(...ecran(P0), { r: 7 });
-    if (k === 2) {
+    if (k === 2 || k === 4) {
+      g.fleche(...ecran(P0), X(V[0] * .5), Y(P0[1] + V[1] * .5), C.ciel, { neuf: true });
+      g.texte(X(V[0] * .5) + 10, Y(P0[1] + V[1] * .5), k === 2 ? "v" : "vit = v", { c: C.ciel, mono: true, t: 16, neuf: true });
+      g.texte(X(0) + 12, Y(P0[1]) + 26, k === 2 ? "p0" : "pos = p0   n = 0", { mono: true, t: 15, neuf: true });
+      if (k === 2) g.texte(600, 40, "t_max = 6 s", { c: C.gris, mono: true, t: 15, ancre: "end", neuf: true });
+    }
+    if (k === 3) {
       const pts = SIMU.tous.slice(0, 22).map(ecran);
       pts.forEach((p, i) => g.point(...p, { r: 3, c: C.indigo, neuf: true }));
       g.texte(X(4), Y(12), "un pas = 1/60 s", { c: C.indigo, t: 16, neuf: true });
     }
-    if (k >= 4) {
+    if (k >= 6) {
       SIMU.tous.forEach(p => g.point(...ecran(p), { r: 1.6, c: C.clair }));
-      SIMU.gardes.forEach(p => g.point(...ecran(p), { r: 6, c: C.indigo, neuf: k === 4 }));
+      SIMU.gardes.forEach(p => g.point(...ecran(p), { r: 6, c: C.indigo, neuf: k === 6 }));
     }
   },
   anim(g, t) {
@@ -542,7 +581,7 @@ static func serrer(pts: PackedVector3Array) -> Array[Vector3]:
     { l: [5, 6, 7, 8], titre: "Au milieu (t = 0,5)", texte: "b et c tirent autant l'un que l'autre. La somme des poids vaut toujours 1.", ex: "poids : a = 1/48   b = 23/48   c = 23/48   d = 1/48", tt: .5 },
     { l: [5, 6, 7, 8], titre: "À la fin (t = 1)", texte: "Maintenant c tire le plus et a ne compte plus. Le morceau suivant utilise b, c, d, e : il démarre exactement ici, sans cassure.", ex: "poids : a = 0   b = 1/6   c = 4/6   d = 1/6", tt: 1 },
     { l: [10], titre: "Un problème", texte: "La B-spline ne passe pas par ses points. Avec les positions brutes, la courbe ne part pas de la bouche du canon.", ex: "Regardez l'écart au début et à la fin." },
-    { l: [11, 14, 15], titre: "La solution : répéter les bouts", texte: "On met 3 fois le premier point et 3 fois le dernier. Le morceau du début n'a alors que ce point à mélanger : la courbe y passe forcément.", ex: "[A, A, A, B, C, …, F, F, F]" },
+    { l: [11, 12, 13, 14, 15], titre: "La solution : répéter les bouts", texte: "La liste commence par 2 copies de A, la boucle ajoute tous les points (donc A une 3e fois), puis 2 copies du dernier. Le premier morceau (A, A, A, B) commence avec les poids 1/6 + 4/6 + 1/6 sur A : la courbe part pile de A.", ex: "[A, A] + [A, B, C, D, E, F] + [F, F]<br>= [A, A, A, B, C, D, E, F, F, F]" },
   ],
   dessin(g, k) {
     if (k <= 5) {
@@ -581,9 +620,82 @@ static func serrer(pts: PackedVector3Array) -> Array[Vector3]:
   },
 },
 
+apercu: {
+  fichier: "scripts/canon.gd", petit: true,
+  code: `func _mettre_a_jour_apercu() -> void:
+\tvar p0 := _bouche.global_position
+\tvar v := _direction() * vitesse
+\tvar duree := Balistique.temps_de_vol(p0, v, 0.0)
+\tvar parabole := Courbes.controle_parabole(p0, v, Balistique.G, duree)
+\tif frottement == 0.0:
+\t\t# Sans frottement : formule exacte, 3 points de contrôle suffisent
+\t\tcontroles = parabole
+\t\t_apercu.tracer(Courbes.echantillonner_bezier2(controles, 60))
+\t\t_sans_frottement.tracer(PackedVector3Array())
+\telse:
+\t\t# Avec frottement : pas de formule fermée, on simule puis on lisse
+\t\tvar simu := Balistique.simuler(p0, v, frottement, 6.0, 12)
+\t\tcontroles = Courbes.serrer(simu)
+\t\t_apercu.tracer(Courbes.bspline(controles, 6))
+\t\t_sans_frottement.tracer(Courbes.echantillonner_bezier2(parabole, 60))
+\t_polygone.tracer(PackedVector3Array(controles))`,
+  etapes: [
+    { l: [], titre: "Ce que fait ce bloc", texte: "C'est la fonction qui assemble les 4 blocs précédents. Le canon l'appelle à chaque image : quand on bouge la souris, les pointillés suivent tout de suite.",
+      ex: "Touche F : frottement = 0 → Bézier   ou   0,012 → B-spline" },
+    { l: [2, 3], titre: "D'où, et à quelle vitesse", texte: "p0 est la bouche du canon. La direction est l'axe « devant » du canon (−z dans Godot), multipliée par la vitesse réglée à la molette.",
+      ex: "vitesse : 32 m/s au départ, de 10 à 60 m/s" },
+    { l: [4, 5], titre: "Blocs 1 et 2", texte: "On calcule la durée du vol, puis les 3 points de la parabole. On le fait dans les deux cas : avec l'air, cette parabole sert de comparaison.",
+      ex: `T = ${fr(T, 2)} s → P0, P1, P2` },
+    { l: [6, 7, 8, 9, 10], titre: "Sans air", texte: "Les 3 points suffisent : on échantillonne la Bézier en 61 points pour les pointillés. La parabole grise est effacée, elle ferait doublon.",
+      ex: "echantillonner_bezier2(controles, 60) → 61 points" },
+    { l: [11, 12, 13], titre: "Avec air : bloc 3", texte: "Plus de formule : on simule le vol pendant 6 s au plus, en gardant une position toutes les 12 images (0,2 s).",
+      ex: `${SIMU.n} pas simulés → ${SIMU.gardes.length} positions gardées` },
+    { l: [14], titre: "Bloc 4 : serrer", texte: "On triple le premier et le dernier point, pour que la courbe parte de la bouche du canon et finisse au sol.",
+      ex: `${SIMU.gardes.length} positions + 4 copies = ${SIMU.gardes.length + 4} points de contrôle` },
+    { l: [15], titre: "Tracer la B-spline", texte: "Courbes.bspline enchaîne les morceaux (n − 3 pour une courbe ouverte) et calcule 6 points dans chacun avec bspline_segment.",
+      ex: `${SIMU.gardes.length + 4} − 3 = ${SIMU.gardes.length + 1} morceaux × 6 + 1 = ${(SIMU.gardes.length + 1) * 6 + 1} points` },
+    { l: [16], titre: "La parabole en gris", texte: "On dessine aussi la parabole sans air, en gris. On voit tout de suite ce que l'air change : le tir va moins loin.",
+      ex: `portée : ${fr(SIMU.gardes[SIMU.gardes.length - 1][0])} m avec air, ${fr(P2[0])} m sans` },
+    { l: [17], titre: "Le polygone de contrôle", texte: "Enfin, on relie les points de contrôle : le triangle de la Bézier, ou la chaîne de la B-spline. Dans le jeu, des boules blanches marquent chaque point.",
+      ex: "C'est ce qu'on voit de côté avec la touche V." },
+  ],
+  dessin(g, k) {
+    sol(g);
+    const p0 = ecranA(P0), triangle = [p0, ecranA(P1), ecranA(P2)];
+    const parab = []; for (let i = 0; i <= 80; i++) parab.push(ecranA(bez(i / 80)));
+    g.point(...p0, { r: 7 });
+    g.texte(p0[0] + 10, p0[1] + 26, "bouche du canon", { c: C.gris, t: 14 });
+    if (k === 1) {
+      g.fleche(...p0, ...ecranA([V[0] * .6, P0[1] + V[1] * .6]), C.ciel, { neuf: true });
+      g.texte(ecranA([V[0] * .6, 0])[0] + 10, ecranA([0, P0[1] + V[1] * .6])[1], "direction × vitesse", { c: C.ciel, t: 15, neuf: true });
+    }
+    if (k === 2) { g.courbe(triangle, C.gris, { w: 2, neuf: true }); triangle.slice(1).forEach(p => g.point(...p, { r: 7, neuf: true })); }
+    if (k === 3) {
+      g.courbe(triangle, C.clair, { w: 2 });
+      for (let i = 0; i <= 60; i++) g.point(...ecranA(bez(i / 60)), { r: 3, c: C.indigo, neuf: true });
+      g.texte(320, 40, "sans air : Bézier, 61 points", { c: C.indigo, t: 16, ancre: "middle", neuf: true });
+    }
+    if (k >= 4) {
+      const gardes = SIMU.gardes.map(ecran);
+      if (k >= 7) { g.courbe(parab, C.gris, { w: 2, dash: "5 6", neuf: k === 7 }); g.texte(ecranA(P2)[0] - 4, 400, "sans air", { c: C.gris, t: 14, ancre: "end", neuf: k === 7 }); }
+      if (k >= 8) g.courbe(gardes, C.gris, { w: 1.5, neuf: k === 8 });
+      if (k >= 6) g.courbe(bspline(serrer(gardes), false, 6), C.indigo, { w: 4, neuf: k === 6 });
+      gardes.forEach(p => g.point(...p, { r: 5.5, c: k >= 6 ? C.encre : C.indigo, neuf: k === 4 }));
+      if (k >= 5) {
+        const fin = gardes[gardes.length - 1];
+        g.texte(p0[0] + 4, p0[1] - 16, "× 3", { c: C.magenta, gras: true, neuf: k === 5 });
+        g.texte(fin[0] + 12, fin[1] - 12, "× 3", { c: C.magenta, gras: true, neuf: k === 5 });
+      }
+      if (k === 4) g.texte(320, 40, "avec air : positions simulées", { c: C.indigo, t: 16, ancre: "middle", neuf: true });
+    }
+  },
+},
+
 boulet: {
   fichier: "scripts/boulet.gd",
   code: `func _physics_process(delta: float) -> void:
+\tif _arrete:
+\t\treturn
 \tvar depart := global_position
 \tvar a := Balistique.acceleration(vitesse, frottement)
 \tvar arrivee := depart + vitesse * delta + 0.5 * a * delta * delta
@@ -595,15 +707,16 @@ boulet: {
 \tif impact:
 \t\t_toucher(impact.position, impact.collider)
 \t\treturn
+
 \tglobal_position = arrivee`,
   etapes: [
     { l: [], titre: "Ce que fait ce bloc", texte: "Jusqu'ici on a dessiné l'aperçu. Ce bloc fait voler le vrai boulet, avec le même calcul, et détecte quand il touche quelque chose.", ex: "Exemple : un boulet à 60 m/s qui arrive sur une planche de 30 cm." },
-    { l: [1], titre: "Appelée 60 fois par seconde", texte: "Godot appelle cette fonction à chaque image physique. delta est le temps écoulé depuis la dernière fois.", ex: "delta = 1/60 s" },
-    { l: [2, 3], titre: "Où on est, et l'accélération", texte: "On note la position actuelle et on calcule l'accélération avec la même fonction que l'aperçu.", ex: "acceleration(vitesse, frottement)" },
-    { l: [4, 5], titre: "La position suivante", texte: "On calcule où sera le boulet à l'image suivante. À 60 m/s, il avance d'un mètre par image : il saute d'un point à l'autre.", ex: "60 m/s × 1/60 s = 1 m par image" },
-    { l: [8, 9], titre: "Le piège", texte: "Une planche de 30 cm peut tomber entre deux positions : le boulet la traverserait sans la voir. On lance donc un rayon entre départ et arrivée.", ex: "rayon de « départ » vers « arrivée »" },
-    { l: [10, 11, 12], titre: "Touché !", texte: "Si le rayon rencontre un objet, on déclenche l'impact à l'endroit exact du contact, et on arrête le boulet.", ex: "impact.position = point de contact" },
-    { l: [13], titre: "Sinon, on avance", texte: "Rien sur le chemin : le boulet prend sa nouvelle position, et tout recommence à l'image suivante.", ex: "global_position = arrivee" },
+    { l: [1, 2, 3], titre: "Appelée 60 fois par seconde", texte: "Godot appelle cette fonction à chaque image physique ; delta est le temps écoulé depuis la dernière fois. Un boulet qui a déjà touché quelque chose (_arrete) ne bouge plus.", ex: "delta = 1/60 s" },
+    { l: [4, 5], titre: "Où on est, et l'accélération", texte: "On note la position actuelle et on calcule l'accélération avec la même fonction que l'aperçu.", ex: "acceleration(vitesse, frottement)" },
+    { l: [6, 7], titre: "La position suivante", texte: "Même formule que la simulation. À 60 m/s, le boulet avance d'un mètre par image : il saute d'un point à l'autre.", ex: "60 m/s × 1/60 s = 1 m par image" },
+    { l: [10, 11], titre: "Le piège", texte: "Une planche de 30 cm peut tomber entre deux positions : le boulet la traverserait sans la voir. On lance donc un rayon de départ à arrivée. Le 1 final : on ne teste que la couche 1, le joueur est sur la couche 2 et n'arrête pas ses propres tirs.", ex: "create(depart, arrivee, 1) : rayon de 1 m, couche 1" },
+    { l: [12, 13, 14], titre: "Touché !", texte: "Si le rayon rencontre un objet, on déclenche l'impact à l'endroit exact du contact. Si l'objet est une cible, elle s'allume et le score monte.", ex: "impact.position = point de contact<br>impact.collider = l'objet touché" },
+    { l: [16], titre: "Sinon, on avance", texte: "Rien sur le chemin : le boulet prend sa nouvelle position, on l'ajoute à sa traînée, et tout recommence à l'image suivante.", ex: "global_position = arrivee" },
   ],
   dessin(g, k) {
     const X2 = x => 60 + x * 64, yb = 210;
@@ -644,13 +757,21 @@ boucle: {
   etapes: [
     { l: [], titre: "Ce que fait ce bloc", texte: "Une cible avance sur une boucle. s grandit avec le temps ; la fonction dit où est la cible pour ce s.", ex: "Exemple : 6 points de contrôle (n = 6), s = 4,3" },
     { l: [1, 2], titre: "Combien de points", texte: "Avec une boucle fermée, il y a autant de morceaux que de points : 6 morceaux, numérotés de 0 à 5.", ex: "n = 6" },
-    { l: [3], titre: "Dans quel morceau ?", texte: "La partie entière de s donne le numéro du morceau.", ex: "i = floor(4,3) = 4 → morceau n° 4" },
+    { l: [3], titre: "Dans quel morceau ?", texte: "La partie entière de s donne le numéro du morceau. mini empêche de dépasser le dernier : pour s = 6 pile, on reste dans le morceau 5 avec t = 1.", ex: "i = floor(4,3) = 4 → morceau n° 4" },
     { l: [4], titre: "Où dans le morceau ?", texte: "La partie après la virgule donne t : on est à 30 % du morceau.", ex: "t = 4,3 − 4 = 0,3" },
     { l: [5, 6], titre: "Le modulo referme la boucle", texte: "Le morceau 4 utilise les points 4, 5, 6 et 7. Mais il n'y a que 6 points : le modulo fait repartir au début.", ex: "4 % 6 = 4   5 % 6 = 5   6 % 6 = 0   7 % 6 = 1" },
     { l: [6], titre: "La cible tourne sans fin", texte: "Quand s dépasse 6, le jeu le ramène à 0 (fmod). La boucle est lisse partout, même au raccord.", ex: "_s = fmod(_s + vitesse * delta, 6)", anim: true },
+    { l: [7], titre: "Et une courbe ouverte ?", texte: "Sans modulo, on ne peut pas aller au-delà du dernier point : 6 points ne donnent que 3 morceaux (n − 3). C'est ce cas qui sert pour la trajectoire du canon.", ex: "nb_segments(6, false) = 3   nb_segments(6, true) = 6" },
   ],
   dessin(g, k) {
     const P = [[130, 90], [320, 50], [520, 110], [530, 300], [320, 370], [110, 300]];
+    if (k === 6) {
+      g.courbe(P, C.clair, { w: 2 });
+      g.courbe(bspline(P, false), C.indigo, { w: 4, neuf: true });
+      P.forEach((p, i) => { g.point(...p, { r: 7 }); g.texte(p[0] + 14, p[1] - 12, "P" + i, { gras: true }); });
+      g.texte(320, 215, "ouverte : 3 morceaux", { c: C.indigo, gras: true, t: 18, ancre: "middle", neuf: true });
+      return;
+    }
     g.el("polygon", { points: P.join(" "), fill: "none", stroke: C.clair, "stroke-width": 2 });
     g.courbe(bspline(P, true), C.sarcelle, { w: 3, op: k >= 4 && k < 5 ? .3 : 1 });
     const actifs = k >= 4 && k < 5 ? [4, 5, 0, 1] : [];
@@ -679,18 +800,21 @@ boucle: {
 
 rail: {
   fichier: "scripts/rail_camera.gd",
-  code: `for i in nb + 1:
+  code: `var c := Curve3D.new()
+for i in nb + 1:
 \tvar angle := TAU * i / nb
 \tvar p := centre + Vector3(cos(angle) * rayon, 7.0 + 4.0 * sin(2.0 * angle), sin(angle) * rayon)
 \t# Tangente au cercle ; longueur 4/3 tan(pi / 2n) R pour approcher un arc de cercle
 \tvar tangente := Vector3(-sin(angle), 0.0, cos(angle)) * rayon * 4.0 / 3.0 * tan(PI / (2.0 * nb))
-\tc.add_point(p, -tangente, tangente)`,
+\tc.add_point(p, -tangente, tangente)
+curve = c`,
   etapes: [
     { l: [], titre: "Ce que fait ce bloc", texte: "On construit le chemin de la caméra : un cercle autour de la scène, qui monte et descend. Godot relie les points par des Bézier cubiques.", ex: "nb = 6 points, rayon = 34 m. Vue de dessus →" },
-    { l: [1, 2], titre: "6 angles réguliers", texte: "On fait le tour en 6 étapes de 60°. Le 7e point est égal au premier, pour fermer le tour.", ex: "angle = 0°, 60°, 120°, 180°, 240°, 300°, 360°" },
-    { l: [3], titre: "La position de chaque point", texte: "cos et sin placent le point sur le cercle. La hauteur varie avec sin(2·angle) : la caméra monte et descend deux fois par tour.", ex: "hauteurs : 7 · 10,5 · 3,5 · 7 · 10,5 · 3,5 m" },
-    { l: [4, 5], titre: "Les poignées", texte: "Une Bézier cubique a 2 poignées par point. Elles suivent la tangente au cercle. Leur longueur vient d'une formule classique pour imiter un arc de cercle.", ex: "h = 4/3 × tan(15°) × 34 = 12,1 m" },
-    { l: [6], titre: "Ajouter le point", texte: "add_point prend la position, la poignée d'entrée et celle de sortie. Le résultat (en vert) se confond presque avec le vrai cercle (pointillés).", ex: "c.add_point(p, -tangente, tangente)" },
+    { l: [1, 2, 3], titre: "6 angles réguliers", texte: "Curve3D.new() crée un chemin vide. On fait le tour en 6 étapes de 60° ; le 7e point est égal au premier, pour fermer le tour.", ex: "angle = 0°, 60°, 120°, 180°, 240°, 300°, 360°" },
+    { l: [4], titre: "La position de chaque point", texte: "cos et sin placent le point sur le cercle. La hauteur varie avec sin(2·angle) : la caméra monte et descend deux fois par tour.", ex: "hauteurs : 7 · 10,5 · 3,5 · 7 · 10,5 · 3,5 m" },
+    { l: [5, 6], titre: "Les poignées", texte: "Une Bézier cubique a 2 poignées par point. Elles suivent la tangente au cercle. Leur longueur vient d'une formule classique pour imiter un arc de cercle.", ex: "h = 4/3 × tan(15°) × 34 = 12,1 m" },
+    { l: [7], titre: "Ajouter le point", texte: "add_point prend la position, la poignée d'entrée et celle de sortie. Le résultat (en vert) se confond presque avec le vrai cercle (pointillés).", ex: "c.add_point(p, -tangente, tangente)" },
+    { l: [8], titre: "La caméra suit le chemin", texte: "curve = c donne le chemin au Path3D. Un PathFollow3D glisse dessus et la caméra, accrochée à lui, vise le centre. Le même chemin sert à extruder le rail vert (CSGPolygon3D).", ex: "progress_ratio += delta × 0,04 → un tour en 25 s (accéléré ici)", anim: true },
   ],
   dessin(g, k) {
     const cx = 320, cy = 215, R = 165, n = 6, H = R * 4 / 3 * Math.tan(Math.PI / (2 * n));
@@ -712,8 +836,18 @@ rail: {
     if (k >= 4) {
       let d = `M${pts[0]}`;
       for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; d += ` C${a[0] + tg[i][0]},${a[1] + tg[i][1]} ${b[0] - tg[(i + 1) % n][0]},${b[1] - tg[(i + 1) % n][1]} ${b[0]},${b[1]}`; }
-      g.el("path", { d, fill: "none", stroke: C.sarcelle, "stroke-width": 4 }, "dessine");
+      g.el("path", { d, fill: "none", stroke: C.sarcelle, "stroke-width": 4 }, k === 4 ? "dessine" : "");
     }
+  },
+  anim(g, t) {
+    const cx = 320, cy = 215, R = 165, n = 6, H = R * 4 / 3 * Math.tan(Math.PI / (2 * n));
+    const s = (t / 8 % 1) * n, i = Math.floor(s), u = s - i, a0 = 2 * Math.PI * i / n, a1 = 2 * Math.PI * (i + 1) / n;
+    const A = [cx + Math.cos(a0) * R, cy + Math.sin(a0) * R], B = [cx + Math.cos(a1) * R, cy + Math.sin(a1) * R];
+    const A2 = [A[0] - Math.sin(a0) * H, A[1] + Math.cos(a0) * H], B2 = [B[0] + Math.sin(a1) * H, B[1] - Math.cos(a1) * H];
+    const v = 1 - u, cam = [0, 1].map(j => v * v * v * A[j] + 3 * v * v * u * A2[j] + 3 * v * u * u * B2[j] + u * u * u * B[j]);
+    g.ligne(...cam, cx, cy, C.magenta, { w: 1.5, dash: "4 5" });
+    g.point(...cam, { r: 11, c: C.magenta, bord: "#fff" });
+    g.texte(cam[0], cam[1] - 18, "caméra", { c: C.magenta, gras: true, t: 15, ancre: "middle" });
   },
 },
 
@@ -784,7 +918,11 @@ const COURS = {
     4: "Partition de l'unité : Σ Bᵢ,ₖ(t) = 1.",
     5: "Raccordement C² entre les morceaux : même position, même tangente, même accélération.",
     6: "Une B-spline approxime ses points de contrôle, elle ne les interpole pas.",
-    7: "Le cours obtient ce passage avec un nœud de multiplicité k+1. Nous gardons des nœuds uniformes et répétons le point : même effet aux extrémités.",
+    7: "Le cours obtient ce passage avec un nœud de multiplicité k+1. Nous gardons des nœuds uniformes et triplons le point : la courbe passe aussi par les extrémités, avec une forme un peu différente près des bouts.",
+  },
+  apercu: {
+    0: "Deux modèles pour la même trajectoire : une Bézier qui est la courbe exacte, ou une B-spline qui approxime des points.",
+    6: "Le degré reste 3 quel que soit le nombre de points : plus de points donne plus de morceaux, pas un degré plus haut.",
   },
   boucle: {
     0: "Spline périodique à nœuds uniformes (le cours montre un exemple de degré 2 à 5 points). Ici : degré 3, 6 points.",
@@ -828,7 +966,7 @@ document.querySelectorAll(".code-diapo").forEach(s => {
   const lignes = b.code.split("\n").map((l, i) => `<div class="ligne" data-n="${i + 1}"><span class="num">${i + 1}</span><span class="txt">${colorer(l) || " "}</span></div>`).join("");
   s.insertAdjacentHTML("beforeend", `
     <div class="code-slide">
-      <div class="gauche"><div class="code" data-a style="--i:1"><div class="fichier"><i></i><i></i><i></i>&nbsp;${b.fichier}</div>${lignes}</div>
+      <div class="gauche"><div class="code${b.petit ? " petit" : ""}" data-a style="--i:1"><div class="fichier"><i></i><i></i><i></i>&nbsp;${b.fichier}</div>${lignes}</div>
         <div class="cours"><span>Vu en cours</span><p></p></div></div>
       <div class="droite">
         <div class="illu" data-a style="--i:2"><svg viewBox="0 0 640 440"><g class="fond"></g><g class="vivant"></g></svg></div>
@@ -908,7 +1046,29 @@ addEventListener("keydown", e => {
   else if (e.key.toLowerCase() === "n") notes.classList.toggle("visible");
   else if (e.key.toLowerCase() === "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 });
-addEventListener("click", e => { if (!notes.contains(e.target)) (e.clientX > innerWidth / 3 ? suivant : precedent)(); });
+addEventListener("click", e => { if (!notes.contains(e.target) && !e.target.closest(".demo")) (e.clientX > innerWidth / 3 ? suivant : precedent)(); });
+
+// ---------- démo : le jeu exporté pour le web (dossier jeu/) ----------
+const jeu = document.getElementById("jeu"), lancer = document.getElementById("demo-lancer");
+if (location.protocol === "file:") {
+  lancer.disabled = true;
+  document.getElementById("demo-info").textContent = "Pour jouer ici, ouvrir la présentation avec Presenter.bat (à la racine du dépôt) : le jeu a besoin d'un petit serveur local.";
+}
+lancer.addEventListener("click", () => {
+  if (lancer.disabled) return;
+  document.getElementById("demo-voile").classList.add("cache");
+  jeu.addEventListener("load", () => {
+    // le jeu n'utilise pas les flèches : elles continuent de piloter la présentation
+    jeu.contentWindow.addEventListener("keydown", e => {
+      if (!["ArrowRight", "ArrowLeft", "PageDown", "PageUp"].includes(e.key)) return;
+      jeu.contentDocument.exitPointerLock();
+      jeu.blur();
+      (e.key === "ArrowRight" || e.key === "PageDown" ? suivant : precedent)();
+    }, true);
+  }, { once: true });
+  jeu.src = "jeu/index.html";
+  jeu.focus();
+});
 
 // ---------- animations des diapos d'intro ----------
 const introBez = (() => {
