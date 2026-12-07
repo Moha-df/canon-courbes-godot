@@ -208,15 +208,15 @@ aside.notes { display: none; }
   <p class="etiquette" data-a>Le plan</p>
   <h2 data-a style="--i:1">Une question : où va le boulet ?</h2>
   <div class="trois plan">
-    <div class="carte" data-a style="--i:2"><span class="num" style="background:var(--indigo)">1</span><span class="pastille">Mohamed</span><h3>Sans air</h3><p class="gris">Le vol est une courbe de Bézier. On montre le code.</p></div>
-    <div class="carte" data-a style="--i:3"><span class="num" style="background:var(--sarcelle)">2</span><span class="pastille" style="background:#e3f6f3;color:#0f5f58">Zainab</span><h3>Avec l'air</h3><p class="gris">On simule le vol, une B-spline le lisse. On montre le code.</p></div>
+    <div class="carte" data-a style="--i:2"><span class="num" style="background:var(--indigo)">1</span><span class="pastille" style="background:#e3f6f3;color:#0f5f58">Zainab</span><h3>Sans air</h3><p class="gris">Le vol est une courbe de Bézier. On montre le code.</p></div>
+    <div class="carte" data-a style="--i:3"><span class="num" style="background:var(--sarcelle)">2</span><span class="pastille">Mohamed</span><h3>Avec l'air</h3><p class="gris">On simule le vol, une B-spline le lisse. On montre le code.</p></div>
     <div class="carte" data-a style="--i:4"><span class="num" style="background:var(--magenta)">3</span><span class="pastille" style="background:#fdeaf3;color:#9d174d">en images</span><h3>Le reste du jeu</h3><p class="gris">Rail, cibles, décor : les mêmes courbes, sans code.</p></div>
   </div>
   <img class="img bandeau" src="img/courbes_b.jpg" alt="Le parcours vu de loin" data-a style="--i:5">
   <aside class="notes">Zainab : deux parties techniques, une chacun, puis le reste du jeu en images.</aside>
 </section>
 
-<section data-orateur="Mohamed" class="slide">
+<section data-orateur="Zainab" class="slide">
   <p class="etiquette" data-a>Rappel simple</p>
   <h2 data-a style="--i:1">Une courbe de Bézier, c'est quoi ?</h2>
   <div class="deux">
@@ -228,25 +228,25 @@ aside.notes { display: none; }
     </div>
     <div class="carte" data-a style="--i:3;padding:10px"><svg id="intro-bezier" viewBox="0 0 640 440" style="width:100%;height:440px"></svg></div>
   </div>
-  <aside class="notes">Mohamed : les points du milieu attirent la courbe comme des aimants. L'animation montre comment on obtient chaque point.</aside>
+  <aside class="notes">Zainab : les points du milieu attirent la courbe comme des aimants. L'animation montre comment on obtient chaque point.</aside>
 </section>
 
-<section data-orateur="Mohamed" class="slide">
+<section data-orateur="Zainab" class="slide">
   <p class="etiquette" data-a>L'idée du projet</p>
   <p class="grand" data-a style="--i:1;max-width:1250px;margin-top:20px">Sans air, le vol d'un boulet est <em>exactement</em> une courbe de Bézier à 3 points.</p>
   <div class="vu-cours" data-a style="--i:2"><span>Vu en cours</span><p>P''(t) est l'accélération de la courbe. Pour un boulet, P''(t) = g : la trajectoire est un polynôme de degré 2, donc une Bézier de degré 2.</p></div>
   <div class="deux" style="margin-top:60px;align-items:stretch">
     <div class="carte" data-a style="--i:2"><span class="pastille">sans frottement</span><h3>Une formule exacte</h3><p class="petit gris">On calcule 3 points de contrôle à partir de la vitesse du tir. La Bézier fait le reste.</p></div>
-    <div class="carte" data-a style="--i:3"><span class="pastille">avec frottement</span><h3>La partie de Zainab</h3><p class="petit gris">Plus de formule : on simule le vol, puis une B-spline relie les positions.</p></div>
+    <div class="carte" data-a style="--i:3"><span class="pastille">avec frottement</span><h3>La partie de Mohamed</h3><p class="petit gris">Plus de formule : on simule le vol, puis une B-spline relie les positions.</p></div>
   </div>
-  <aside class="notes">Mohamed : c'est la phrase à retenir de ma partie. Ensuite, le code.</aside>
+  <aside class="notes">Zainab : c'est la phrase à retenir de ma partie. Ensuite, le code.</aside>
 </section>
 
-<section data-orateur="Mohamed" class="slide code-diapo" data-code="controle">
-  <p class="etiquette">Code · partie de Mohamed</p><h2>Trouver les 3 points de la Bézier</h2>
+<section data-orateur="Zainab" class="slide code-diapo" data-code="controle">
+  <p class="etiquette">Code · partie de Zainab</p><h2>Trouver les 3 points de la Bézier</h2>
 </section>
 
-<section data-orateur="Mohamed" class="slide">
+<section data-orateur="Zainab" class="slide">
   <p class="etiquette" data-a>Dans le jeu</p>
   <h2 data-a style="--i:1">Le tir sans air, vu de côté</h2>
   <div class="photo-texte">
@@ -257,10 +257,10 @@ aside.notes { display: none; }
       <p class="gris petit" data-a style="--i:5">Quand on bouge la souris, les 3 points sont recalculés à chaque image.</p>
     </div>
   </div>
-  <aside class="notes">Mohamed : montrer les pointillés, puis le triangle. Transition : et avec l'air ? Je passe la parole à Zainab.</aside>
+  <aside class="notes">Zainab : montrer les pointillés, puis le triangle. Transition : et avec l'air ? Je passe la parole à Mohamed.</aside>
 </section>
 
-<section data-orateur="Zainab" class="slide">
+<section data-orateur="Mohamed" class="slide">
   <p class="etiquette" data-a>Rappel simple</p>
   <h2 data-a style="--i:1">Et une B-spline ?</h2>
   <div class="deux">
@@ -272,10 +272,10 @@ aside.notes { display: none; }
     </div>
     <div class="carte" data-a style="--i:3;padding:10px"><svg id="intro-bspline" viewBox="0 0 640 440" style="width:100%;height:440px"></svg></div>
   </div>
-  <aside class="notes">Zainab : une chaîne de petits morceaux. On bouge un point, seuls les morceaux voisins changent.</aside>
+  <aside class="notes">Mohamed : une chaîne de petits morceaux. On bouge un point, seuls les morceaux voisins changent.</aside>
 </section>
 
-<section data-orateur="Zainab" class="slide">
+<section data-orateur="Mohamed" class="slide">
   <p class="etiquette" data-a>Avec l'air</p>
   <h2 data-a style="--i:1">Plus de formule : on simule</h2>
   <div class="deux">
@@ -287,14 +287,14 @@ aside.notes { display: none; }
     </div>
     <div class="carte" data-a style="--i:3;padding:10px"><svg id="intro-simu" viewBox="0 0 640 440" style="width:100%;height:440px"></svg></div>
   </div>
-  <aside class="notes">Zainab : en gris, le tir sans air. Le boulet avec l'air va moins loin. Il laisse un point vert toutes les 0,2 s, puis la courbe verte les relie.</aside>
+  <aside class="notes">Mohamed : en gris, le tir sans air. Le boulet avec l'air va moins loin. Il laisse un point vert toutes les 0,2 s, puis la courbe verte les relie.</aside>
 </section>
 
-<section data-orateur="Zainab" class="slide code-diapo" data-code="bspline">
-  <p class="etiquette">Code · partie de Zainab</p><h2>Relier les points avec une B-spline</h2>
+<section data-orateur="Mohamed" class="slide code-diapo" data-code="bspline">
+  <p class="etiquette">Code · partie de Mohamed</p><h2>Relier les points avec une B-spline</h2>
 </section>
 
-<section data-orateur="Zainab" class="slide">
+<section data-orateur="Mohamed" class="slide">
   <p class="etiquette" data-a>Dans le jeu</p>
   <h2 data-a style="--i:1">Le tir avec l'air (touche F)</h2>
   <div class="photo-texte">
@@ -305,10 +305,10 @@ aside.notes { display: none; }
       <p class="gris petit" data-a style="--i:5">Le vrai boulet fait le même calcul par pas de 1/60 s : il suit exactement les pointillés.</p>
     </div>
   </div>
-  <aside class="notes">Zainab : comparer avec la diapo sans air. Je rends la parole à Mohamed pour le reste du jeu.</aside>
+  <aside class="notes">Mohamed : comparer avec la diapo sans air. Je passe la parole à Zainab pour le reste du jeu.</aside>
 </section>
 
-<section data-orateur="Mohamed" class="slide">
+<section data-orateur="Zainab" class="slide">
   <p class="etiquette" data-a>Le reste du jeu</p>
   <h2 data-a style="--i:1">Les mêmes courbes, partout</h2>
   <img class="img bandeau haut" src="img/vue_ensemble.jpg" alt="Vue d'ensemble du parcours" data-a style="--i:2">
@@ -317,7 +317,7 @@ aside.notes { display: none; }
     <div class="carte" data-a style="--i:4"><span class="pastille">B-spline</span><h3>Les cibles</h3><p class="petit gris">Chacune tourne sur une boucle lisse, sans à-coup au raccord.</p></div>
     <div class="carte" data-a style="--i:5"><span class="pastille">4 Bézier</span><h3>Les anneaux dorés</h3><p class="petit gris">Un cercle fait de 4 quarts. Les traverser double les points.</p></div>
   </div>
-  <aside class="notes">Mohamed : à partir d'ici, pas de code. Le rail, les cibles et les anneaux utilisent les deux courbes qu'on vient d'expliquer.</aside>
+  <aside class="notes">Zainab : à partir d'ici, pas de code. Le rail, les cibles et les anneaux utilisent les deux courbes qu'on vient d'expliquer.</aside>
 </section>
 
 <section data-orateur="Zainab" class="slide">
@@ -345,13 +345,13 @@ aside.notes { display: none; }
   <p class="etiquette" data-a>À retenir</p>
   <h2 data-a style="--i:1">Trois idées</h2>
   <div class="trois" style="margin-top:10px">
-    <div class="carte" data-a style="--i:2"><p class="grand" style="font-size:44px;color:var(--indigo)">1</p><h3>Sans air, une Bézier</h3><p class="petit gris">3 points suffisent à décrire tout le tir, exactement.</p><span class="pastille" style="margin-top:14px">Mohamed</span></div>
-    <div class="carte" data-a style="--i:3"><p class="grand" style="font-size:44px;color:var(--sarcelle)">2</p><h3>Avec l'air, simuler puis lisser</h3><p class="petit gris">Une B-spline relie les positions simulées.</p><span class="pastille" style="margin-top:14px;background:#e3f6f3;color:#0f5f58">Zainab</span></div>
+    <div class="carte" data-a style="--i:2"><p class="grand" style="font-size:44px;color:var(--indigo)">1</p><h3>Sans air, une Bézier</h3><p class="petit gris">3 points suffisent à décrire tout le tir, exactement.</p><span class="pastille" style="margin-top:14px;background:#e3f6f3;color:#0f5f58">Zainab</span></div>
+    <div class="carte" data-a style="--i:3"><p class="grand" style="font-size:44px;color:var(--sarcelle)">2</p><h3>Avec l'air, simuler puis lisser</h3><p class="petit gris">Une B-spline relie les positions simulées.</p><span class="pastille" style="margin-top:14px">Mohamed</span></div>
     <div class="carte" data-a style="--i:4"><p class="grand" style="font-size:44px;color:var(--magenta)">3</p><h3>Peu de courbes, tout un monde</h3><p class="petit gris">Le rail, les cibles et le décor réutilisent ces mêmes courbes.</p><span class="pastille" style="margin-top:14px;background:#fdeaf3;color:#9d174d">ensemble</span></div>
   </div>
   <p class="petit gris" data-a style="--i:5;margin-top:26px"><b>Limites :</b> les cibles ne vont pas à vitesse constante, la B-spline passe près des points simulés sans passer dessus, pas de vent sur le boulet ni de rebond.</p>
   <p class="petit gris" data-a style="--i:6;margin-top:12px">Le jeu a été développé avec Claude (Anthropic). Nous n'avons pas relu tout l'habillage ; les parties sur les courbes, présentées ici, ont été lues et comprises par le binôme.</p>
-  <aside class="notes">Mohamed : idée 1. Zainab : idée 2. Mohamed : idée 3, puis Zainab lit les limites. Ensuite la démo.</aside>
+  <aside class="notes">Zainab : idée 1. Mohamed : idée 2. Zainab : idée 3, puis Mohamed lit les limites. Ensuite la démo.</aside>
 </section>
 
 <section data-orateur="Mohamed et Zainab" class="slide">
