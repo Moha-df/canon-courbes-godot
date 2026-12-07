@@ -135,13 +135,17 @@ svg text { font-family: "Atkinson", sans-serif; }
 #notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 36vh; overflow: auto; background: #121a2ff2; color: #e2e8f0; padding: 16px 26px 22px; font-size: 18px; line-height: 1.5; display: none; z-index: 20; }
 #notes.visible { display: block; }
 aside.notes { display: none; }
+.orateur { position: absolute; right: 190px; bottom: 32px; font-family: "Fragment", monospace; font-size: 16px; letter-spacing: .08em; color: var(--encre); display: flex; align-items: center; gap: 10px; }
+.orateur::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--indigo); }
+.orateur.zainab::before { background: var(--sarcelle); }
+.orateur.deux::before { background: linear-gradient(90deg, var(--indigo) 50%, var(--sarcelle) 50%); }
 
 </style>
 </head>
 <body>
 <div id="scene">
 
-<section class="slide" style="display:flex;flex-direction:column;justify-content:center">
+<section data-orateur="Mohamed" class="slide" style="display:flex;flex-direction:column;justify-content:center">
   <svg viewBox="0 0 1600 900" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
     <path d="M 820 780 L 1180 60 L 1540 780" fill="none" stroke="#c7cce0" stroke-width="1.5" stroke-dasharray="6 8"/>
     <path id="titre-courbe" d="M 820 780 Q 1180 60 1540 780" fill="none" stroke="#4f46e5" stroke-width="3" class="dessine" style="--l:1800;animation-delay:.4s"/>
@@ -151,16 +155,16 @@ aside.notes { display: none; }
   <p class="etiquette" data-a>Modélisation de scènes numérisées · Oral</p>
   <h1 data-a style="--i:1">Un canon,<br>des courbes.</h1>
   <p class="gris" data-a style="--i:2;margin-top:26px;max-width:700px">Comment un jeu prévoit la trajectoire d'un boulet, expliqué ligne par ligne.</p>
-  <p class="gris petit" data-a style="--i:3;margin-top:40px">Mohamed Defranceschi · [Binôme] · Godot 4.7</p>
+  <p class="gris petit" data-a style="--i:3;margin-top:40px">Mohamed De Franceschi · Zainab Elamri · Godot 4.7</p>
   <div class="qr" data-a style="--i:4;left:1062px;top:478px">
     <span class="titre-qr">Jouez pendant l'oral</span>
     <svg viewBox="-2 -2 37 37" width="190" height="190" shape-rendering="crispEdges"><rect x="-2" y="-2" width="37" height="37" fill="#fff"/><path d="M0,0h1v1h-1zM1,0h1v1h-1zM2,0h1v1h-1zM3,0h1v1h-1zM4,0h1v1h-1zM5,0h1v1h-1zM6,0h1v1h-1zM10,0h1v1h-1zM11,0h1v1h-1zM12,0h1v1h-1zM16,0h1v1h-1zM18,0h1v1h-1zM19,0h1v1h-1zM23,0h1v1h-1zM24,0h1v1h-1zM26,0h1v1h-1zM27,0h1v1h-1zM28,0h1v1h-1zM29,0h1v1h-1zM30,0h1v1h-1zM31,0h1v1h-1zM32,0h1v1h-1zM0,1h1v1h-1zM6,1h1v1h-1zM15,1h1v1h-1zM18,1h1v1h-1zM20,1h1v1h-1zM22,1h1v1h-1zM24,1h1v1h-1zM26,1h1v1h-1zM32,1h1v1h-1zM0,2h1v1h-1zM2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM6,2h1v1h-1zM8,2h1v1h-1zM9,2h1v1h-1zM10,2h1v1h-1zM11,2h1v1h-1zM14,2h1v1h-1zM16,2h1v1h-1zM19,2h1v1h-1zM21,2h1v1h-1zM22,2h1v1h-1zM23,2h1v1h-1zM26,2h1v1h-1zM28,2h1v1h-1zM29,2h1v1h-1zM30,2h1v1h-1zM32,2h1v1h-1zM0,3h1v1h-1zM2,3h1v1h-1zM3,3h1v1h-1zM4,3h1v1h-1zM6,3h1v1h-1zM8,3h1v1h-1zM10,3h1v1h-1zM11,3h1v1h-1zM15,3h1v1h-1zM18,3h1v1h-1zM21,3h1v1h-1zM23,3h1v1h-1zM24,3h1v1h-1zM26,3h1v1h-1zM28,3h1v1h-1zM29,3h1v1h-1zM30,3h1v1h-1zM32,3h1v1h-1zM0,4h1v1h-1zM2,4h1v1h-1zM3,4h1v1h-1zM4,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM9,4h1v1h-1zM14,4h1v1h-1zM15,4h1v1h-1zM16,4h1v1h-1zM17,4h1v1h-1zM20,4h1v1h-1zM23,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM28,4h1v1h-1zM29,4h1v1h-1zM30,4h1v1h-1zM32,4h1v1h-1zM0,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM14,5h1v1h-1zM19,5h1v1h-1zM21,5h1v1h-1zM22,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM32,5h1v1h-1zM0,6h1v1h-1zM1,6h1v1h-1zM2,6h1v1h-1zM3,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h1v1h-1zM20,6h1v1h-1zM22,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM27,6h1v1h-1zM28,6h1v1h-1zM29,6h1v1h-1zM30,6h1v1h-1zM31,6h1v1h-1zM32,6h1v1h-1zM8,7h1v1h-1zM12,7h1v1h-1zM14,7h1v1h-1zM16,7h1v1h-1zM19,7h1v1h-1zM20,7h1v1h-1zM21,7h1v1h-1zM22,7h1v1h-1zM23,7h1v1h-1zM24,7h1v1h-1zM0,8h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM9,8h1v1h-1zM10,8h1v1h-1zM13,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM17,8h1v1h-1zM19,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM26,8h1v1h-1zM27,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM2,9h1v1h-1zM5,9h1v1h-1zM9,9h1v1h-1zM11,9h1v1h-1zM12,9h1v1h-1zM13,9h1v1h-1zM14,9h1v1h-1zM16,9h1v1h-1zM17,9h1v1h-1zM18,9h1v1h-1zM19,9h1v1h-1zM20,9h1v1h-1zM23,9h1v1h-1zM26,9h1v1h-1zM27,9h1v1h-1zM29,9h1v1h-1zM30,9h1v1h-1zM32,9h1v1h-1zM0,10h1v1h-1zM1,10h1v1h-1zM5,10h1v1h-1zM6,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM9,10h1v1h-1zM11,10h1v1h-1zM13,10h1v1h-1zM14,10h1v1h-1zM15,10h1v1h-1zM17,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM25,10h1v1h-1zM26,10h1v1h-1zM28,10h1v1h-1zM30,10h1v1h-1zM31,10h1v1h-1zM2,11h1v1h-1zM5,11h1v1h-1zM9,11h1v1h-1zM11,11h1v1h-1zM12,11h1v1h-1zM13,11h1v1h-1zM16,11h1v1h-1zM17,11h1v1h-1zM18,11h1v1h-1zM20,11h1v1h-1zM23,11h1v1h-1zM25,11h1v1h-1zM26,11h1v1h-1zM28,11h1v1h-1zM29,11h1v1h-1zM30,11h1v1h-1zM31,11h1v1h-1zM1,12h1v1h-1zM2,12h1v1h-1zM3,12h1v1h-1zM4,12h1v1h-1zM6,12h1v1h-1zM7,12h1v1h-1zM8,12h1v1h-1zM12,12h1v1h-1zM14,12h1v1h-1zM16,12h1v1h-1zM20,12h1v1h-1zM21,12h1v1h-1zM22,12h1v1h-1zM23,12h1v1h-1zM25,12h1v1h-1zM27,12h1v1h-1zM28,12h1v1h-1zM29,12h1v1h-1zM31,12h1v1h-1zM0,13h1v1h-1zM3,13h1v1h-1zM4,13h1v1h-1zM5,13h1v1h-1zM7,13h1v1h-1zM8,13h1v1h-1zM10,13h1v1h-1zM11,13h1v1h-1zM15,13h1v1h-1zM18,13h1v1h-1zM21,13h1v1h-1zM23,13h1v1h-1zM26,13h1v1h-1zM27,13h1v1h-1zM29,13h1v1h-1zM31,13h1v1h-1zM32,13h1v1h-1zM1,14h1v1h-1zM2,14h1v1h-1zM4,14h1v1h-1zM5,14h1v1h-1zM6,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM11,14h1v1h-1zM13,14h1v1h-1zM15,14h1v1h-1zM16,14h1v1h-1zM17,14h1v1h-1zM20,14h1v1h-1zM25,14h1v1h-1zM26,14h1v1h-1zM27,14h1v1h-1zM30,14h1v1h-1zM31,14h1v1h-1zM0,15h1v1h-1zM1,15h1v1h-1zM2,15h1v1h-1zM12,15h1v1h-1zM13,15h1v1h-1zM15,15h1v1h-1zM21,15h1v1h-1zM22,15h1v1h-1zM25,15h1v1h-1zM26,15h1v1h-1zM27,15h1v1h-1zM30,15h1v1h-1zM0,16h1v1h-1zM2,16h1v1h-1zM3,16h1v1h-1zM5,16h1v1h-1zM6,16h1v1h-1zM7,16h1v1h-1zM8,16h1v1h-1zM9,16h1v1h-1zM10,16h1v1h-1zM11,16h1v1h-1zM13,16h1v1h-1zM14,16h1v1h-1zM15,16h1v1h-1zM17,16h1v1h-1zM22,16h1v1h-1zM24,16h1v1h-1zM25,16h1v1h-1zM27,16h1v1h-1zM28,16h1v1h-1zM32,16h1v1h-1zM3,17h1v1h-1zM5,17h1v1h-1zM8,17h1v1h-1zM10,17h1v1h-1zM11,17h1v1h-1zM12,17h1v1h-1zM14,17h1v1h-1zM18,17h1v1h-1zM19,17h1v1h-1zM20,17h1v1h-1zM21,17h1v1h-1zM23,17h1v1h-1zM26,17h1v1h-1zM27,17h1v1h-1zM29,17h1v1h-1zM30,17h1v1h-1zM32,17h1v1h-1zM1,18h1v1h-1zM3,18h1v1h-1zM5,18h1v1h-1zM6,18h1v1h-1zM7,18h1v1h-1zM8,18h1v1h-1zM10,18h1v1h-1zM12,18h1v1h-1zM13,18h1v1h-1zM14,18h1v1h-1zM15,18h1v1h-1zM18,18h1v1h-1zM21,18h1v1h-1zM24,18h1v1h-1zM26,18h1v1h-1zM27,18h1v1h-1zM28,18h1v1h-1zM30,18h1v1h-1zM31,18h1v1h-1zM1,19h1v1h-1zM3,19h1v1h-1zM4,19h1v1h-1zM5,19h1v1h-1zM8,19h1v1h-1zM12,19h1v1h-1zM15,19h1v1h-1zM16,19h1v1h-1zM19,19h1v1h-1zM21,19h1v1h-1zM22,19h1v1h-1zM23,19h1v1h-1zM26,19h1v1h-1zM27,19h1v1h-1zM28,19h1v1h-1zM29,19h1v1h-1zM30,19h1v1h-1zM31,19h1v1h-1zM32,19h1v1h-1zM0,20h1v1h-1zM6,20h1v1h-1zM7,20h1v1h-1zM9,20h1v1h-1zM10,20h1v1h-1zM11,20h1v1h-1zM13,20h1v1h-1zM15,20h1v1h-1zM18,20h1v1h-1zM21,20h1v1h-1zM23,20h1v1h-1zM24,20h1v1h-1zM25,20h1v1h-1zM28,20h1v1h-1zM29,20h1v1h-1zM0,21h1v1h-1zM2,21h1v1h-1zM4,21h1v1h-1zM7,21h1v1h-1zM8,21h1v1h-1zM11,21h1v1h-1zM12,21h1v1h-1zM14,21h1v1h-1zM15,21h1v1h-1zM16,21h1v1h-1zM17,21h1v1h-1zM20,21h1v1h-1zM22,21h1v1h-1zM23,21h1v1h-1zM26,21h1v1h-1zM29,21h1v1h-1zM32,21h1v1h-1zM0,22h1v1h-1zM2,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM13,22h1v1h-1zM17,22h1v1h-1zM19,22h1v1h-1zM22,22h1v1h-1zM27,22h1v1h-1zM31,22h1v1h-1zM0,23h1v1h-1zM5,23h1v1h-1zM7,23h1v1h-1zM10,23h1v1h-1zM11,23h1v1h-1zM12,23h1v1h-1zM13,23h1v1h-1zM14,23h1v1h-1zM16,23h1v1h-1zM19,23h1v1h-1zM20,23h1v1h-1zM21,23h1v1h-1zM22,23h1v1h-1zM25,23h1v1h-1zM26,23h1v1h-1zM27,23h1v1h-1zM29,23h1v1h-1zM30,23h1v1h-1zM31,23h1v1h-1zM0,24h1v1h-1zM2,24h1v1h-1zM3,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM9,24h1v1h-1zM11,24h1v1h-1zM12,24h1v1h-1zM13,24h1v1h-1zM16,24h1v1h-1zM17,24h1v1h-1zM19,24h1v1h-1zM22,24h1v1h-1zM24,24h1v1h-1zM25,24h1v1h-1zM26,24h1v1h-1zM27,24h1v1h-1zM28,24h1v1h-1zM31,24h1v1h-1zM32,24h1v1h-1zM8,25h1v1h-1zM9,25h1v1h-1zM10,25h1v1h-1zM11,25h1v1h-1zM12,25h1v1h-1zM13,25h1v1h-1zM16,25h1v1h-1zM17,25h1v1h-1zM18,25h1v1h-1zM19,25h1v1h-1zM20,25h1v1h-1zM22,25h1v1h-1zM24,25h1v1h-1zM28,25h1v1h-1zM30,25h1v1h-1zM32,25h1v1h-1zM0,26h1v1h-1zM1,26h1v1h-1zM2,26h1v1h-1zM3,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM10,26h1v1h-1zM12,26h1v1h-1zM14,26h1v1h-1zM15,26h1v1h-1zM16,26h1v1h-1zM17,26h1v1h-1zM22,26h1v1h-1zM23,26h1v1h-1zM24,26h1v1h-1zM26,26h1v1h-1zM28,26h1v1h-1zM30,26h1v1h-1zM31,26h1v1h-1zM0,27h1v1h-1zM6,27h1v1h-1zM8,27h1v1h-1zM9,27h1v1h-1zM10,27h1v1h-1zM11,27h1v1h-1zM12,27h1v1h-1zM13,27h1v1h-1zM14,27h1v1h-1zM16,27h1v1h-1zM17,27h1v1h-1zM18,27h1v1h-1zM19,27h1v1h-1zM23,27h1v1h-1zM24,27h1v1h-1zM28,27h1v1h-1zM29,27h1v1h-1zM30,27h1v1h-1zM32,27h1v1h-1zM0,28h1v1h-1zM2,28h1v1h-1zM3,28h1v1h-1zM4,28h1v1h-1zM6,28h1v1h-1zM8,28h1v1h-1zM10,28h1v1h-1zM11,28h1v1h-1zM12,28h1v1h-1zM13,28h1v1h-1zM16,28h1v1h-1zM20,28h1v1h-1zM21,28h1v1h-1zM22,28h1v1h-1zM24,28h1v1h-1zM25,28h1v1h-1zM26,28h1v1h-1zM27,28h1v1h-1zM28,28h1v1h-1zM29,28h1v1h-1zM0,29h1v1h-1zM2,29h1v1h-1zM3,29h1v1h-1zM4,29h1v1h-1zM6,29h1v1h-1zM8,29h1v1h-1zM10,29h1v1h-1zM13,29h1v1h-1zM15,29h1v1h-1zM18,29h1v1h-1zM21,29h1v1h-1zM23,29h1v1h-1zM24,29h1v1h-1zM25,29h1v1h-1zM28,29h1v1h-1zM30,29h1v1h-1zM32,29h1v1h-1zM0,30h1v1h-1zM2,30h1v1h-1zM3,30h1v1h-1zM4,30h1v1h-1zM6,30h1v1h-1zM8,30h1v1h-1zM10,30h1v1h-1zM11,30h1v1h-1zM15,30h1v1h-1zM16,30h1v1h-1zM20,30h1v1h-1zM21,30h1v1h-1zM22,30h1v1h-1zM24,30h1v1h-1zM26,30h1v1h-1zM27,30h1v1h-1zM29,30h1v1h-1zM30,30h1v1h-1zM0,31h1v1h-1zM6,31h1v1h-1zM10,31h1v1h-1zM11,31h1v1h-1zM13,31h1v1h-1zM15,31h1v1h-1zM18,31h1v1h-1zM21,31h1v1h-1zM22,31h1v1h-1zM23,31h1v1h-1zM25,31h1v1h-1zM26,31h1v1h-1zM28,31h1v1h-1zM29,31h1v1h-1zM30,31h1v1h-1zM0,32h1v1h-1zM1,32h1v1h-1zM2,32h1v1h-1zM3,32h1v1h-1zM4,32h1v1h-1zM5,32h1v1h-1zM6,32h1v1h-1zM8,32h1v1h-1zM9,32h1v1h-1zM11,32h1v1h-1zM12,32h1v1h-1zM13,32h1v1h-1zM15,32h1v1h-1zM17,32h1v1h-1zM20,32h1v1h-1zM22,32h1v1h-1zM23,32h1v1h-1zM24,32h1v1h-1zM25,32h1v1h-1zM26,32h1v1h-1zM27,32h1v1h-1zM29,32h1v1h-1zM31,32h1v1h-1z" fill="#121a2f"/></svg>
     <span class="lien">canon-courbes-godot.vercel.app/jouer</span>
   </div>
-  <aside class="notes">Laisser le QR code affiché quelques secondes : le public peut jouer sur téléphone. A : on va expliquer comment un jeu dessine la trajectoire d'un boulet avant de tirer, avec les courbes vues en cours.</aside>
+  <aside class="notes">Laisser le QR code affiché quelques secondes : le public peut jouer sur téléphone. Mohamed : on va expliquer comment un jeu dessine la trajectoire d'un boulet avant de tirer, avec les courbes vues en cours.</aside>
 </section>
 
-<section class="slide">
+<section data-orateur="Mohamed" class="slide">
   <p class="etiquette" data-a>Le projet</p>
   <h2 data-a style="--i:1">Un petit jeu de tir au canon</h2>
   <div class="deux">
@@ -171,10 +175,10 @@ aside.notes { display: none; }
       <p class="gris" data-a style="--i:5;margin-top:18px">Première question : comment calculer ces pointillés ?</p>
     </div>
   </div>
-  <aside class="notes">A : montrer l'image (première version du jeu). La partie intéressante, ce sont les pointillés : on calcule la trajectoire avant le tir.</aside>
+  <aside class="notes">Mohamed : montrer l'image (première version du jeu). La partie intéressante, ce sont les pointillés : on calcule la trajectoire avant le tir.</aside>
 </section>
 
-<section class="slide">
+<section data-orateur="Zainab" class="slide">
   <p class="etiquette" data-a>Comment on a travaillé</p>
   <h2 data-a style="--i:1">Le jeu a été fait avec l'aide de Claude</h2>
   <div class="honnete">
@@ -188,10 +192,10 @@ aside.notes { display: none; }
     </div>
   </div>
   <p class="petit gris" data-a style="--i:4;margin-top:26px">Règle qu'on a gardée : les algorithmes de courbes restent très simples (quelques formules). Toute la richesse du jeu est construite par-dessus.</p>
-  <aside class="notes">B : on le dit franchement. L'IA a beaucoup aidé, surtout pour l'emballage du jeu. Ce qu'on présente, ce sont les parties courbes, qu'on maîtrise.</aside>
+  <aside class="notes">Zainab : on le dit franchement. L'IA a beaucoup aidé, surtout pour l'emballage du jeu. Ce qu'on présente, ce sont les parties courbes, qu'on maîtrise.</aside>
 </section>
 
-<section class="slide">
+<section data-orateur="Zainab" class="slide">
   <p class="etiquette" data-a>Rappel simple</p>
   <h2 data-a style="--i:1">Une courbe de Bézier, c'est quoi ?</h2>
   <div class="deux">
@@ -203,10 +207,10 @@ aside.notes { display: none; }
     </div>
     <div class="carte" data-a style="--i:3;padding:10px"><svg id="intro-bezier" viewBox="0 0 640 440" style="width:100%;height:440px"></svg></div>
   </div>
-  <aside class="notes">B : une image simple, les points du milieu agissent comme des aimants. L'animation montre comment on obtient chaque point.</aside>
+  <aside class="notes">Zainab : une image simple, les points du milieu agissent comme des aimants. L'animation montre comment on obtient chaque point.</aside>
 </section>
 
-<section class="slide">
+<section data-orateur="Zainab" class="slide">
   <p class="etiquette" data-a>Rappel simple</p>
   <h2 data-a style="--i:1">Et une B-spline ?</h2>
   <div class="deux">
@@ -218,10 +222,10 @@ aside.notes { display: none; }
     </div>
     <div class="carte" data-a style="--i:3;padding:10px"><svg id="intro-bspline" viewBox="0 0 640 440" style="width:100%;height:440px"></svg></div>
   </div>
-  <aside class="notes">B : un point qui bouge ne modifie que 4 morceaux. C'est le contrôle local.</aside>
+  <aside class="notes">Zainab : un point qui bouge ne modifie que 4 morceaux. C'est le contrôle local.</aside>
 </section>
 
-<section class="slide">
+<section data-orateur="Mohamed" class="slide">
   <p class="etiquette" data-a>L'idée du projet</p>
   <p class="grand" data-a style="--i:1;max-width:1250px;margin-top:20px">Sans air, le vol d'un boulet est <em>exactement</em> une courbe de Bézier à 3 points.</p>
   <div class="vu-cours" data-a style="--i:2"><span>Vu en cours</span><p>P''(t) est l'accélération de la courbe. Pour un boulet, P''(t) = g : la trajectoire est un polynôme de degré 2, donc une Bézier de degré 2.</p></div>
@@ -229,40 +233,40 @@ aside.notes { display: none; }
     <div class="carte" data-a style="--i:2"><span class="pastille">sans frottement</span><h3>Une formule exacte</h3><p class="petit gris">On calcule 3 points de contrôle à partir de la vitesse du tir. La Bézier fait le reste.</p></div>
     <div class="carte" data-a style="--i:3"><span class="pastille">avec frottement</span><h3>On simule, puis on lisse</h3><p class="petit gris">Plus de formule : on fait avancer le boulet pas à pas, puis une B-spline relie les positions.</p></div>
   </div>
-  <aside class="notes">A : c'est la phrase à retenir de l'oral. La suite déroule le code qui fait ça.</aside>
+  <aside class="notes">Mohamed : c'est la phrase à retenir de l'oral. La suite déroule le code qui fait ça.</aside>
 </section>
 
-<section class="slide code-diapo" data-code="vol">
+<section data-orateur="Mohamed" class="slide code-diapo" data-code="vol">
   <p class="etiquette">Code · 1 / 14</p><h2>Combien de temps le boulet vole ?</h2>
 </section>
-<section class="slide code-diapo" data-code="controle">
+<section data-orateur="Mohamed" class="slide code-diapo" data-code="controle">
   <p class="etiquette">Code · 2 / 14</p><h2>Trouver les 3 points de la Bézier</h2>
 </section>
-<section class="slide code-diapo" data-code="simu">
+<section data-orateur="Mohamed" class="slide code-diapo" data-code="simu">
   <p class="etiquette">Code · 3 / 14</p><h2>Avec l'air : simuler pas à pas</h2>
 </section>
-<section class="slide code-diapo" data-code="bspline">
+<section data-orateur="Zainab" class="slide code-diapo" data-code="bspline">
   <p class="etiquette">Code · 4 / 14</p><h2>Lisser avec une B-spline</h2>
 </section>
-<section class="slide code-diapo" data-code="apercu">
+<section data-orateur="Zainab" class="slide code-diapo" data-code="apercu">
   <p class="etiquette">Code · 5 / 14</p><h2>Tout assembler : les pointillés du canon</h2>
 </section>
 
-<section class="slide">
+<section data-orateur="Zainab" class="slide">
   <p class="etiquette" data-a>Dans le jeu</p>
   <h2 data-a style="--i:1">Le résultat, vu de côté (touche V)</h2>
   <div class="deux" style="align-items:start">
     <div data-a style="--i:2"><img class="img" src="img/bezier_cote.png" alt="Sans frottement"><p class="petit gris" style="margin-top:12px">Sans air : le triangle blanc relie P0, P1 et P2.</p></div>
     <div data-a style="--i:3"><img class="img" src="img/frottement_cote.png" alt="Avec frottement"><p class="petit gris" style="margin-top:12px">Avec air (touche F) : la courbe est plus courte que la parabole grise.</p></div>
   </div>
-  <aside class="notes">A : à gauche la Bézier et son triangle de contrôle, à droite la B-spline. On voit l'effet du frottement.</aside>
+  <aside class="notes">Zainab : à gauche la Bézier et son triangle de contrôle, à droite la B-spline. On voit l'effet du frottement.</aside>
 </section>
 
-<section class="slide code-diapo" data-code="boulet">
+<section data-orateur="Zainab" class="slide code-diapo" data-code="boulet">
   <p class="etiquette">Code · 6 / 14</p><h2>Faire voler le vrai boulet</h2>
 </section>
 
-<section class="slide">
+<section data-orateur="Mohamed" class="slide">
   <p class="etiquette" data-a>Aller plus loin</p>
   <h2 data-a style="--i:1">Trois autres usages des courbes dans le jeu</h2>
   <div class="trois">
@@ -271,20 +275,20 @@ aside.notes { display: none; }
     <div class="carte" data-a style="--i:4"><span class="pastille">courbe d'animation</span><h3>Le recul du canon</h3><p class="petit gris">Une courbe qui dit de combien le canon recule à chaque instant.</p></div>
   </div>
   <img class="img" src="img/rail.png" alt="Vue de la caméra sur rail" data-a style="--i:5;margin-top:30px;height:300px;object-fit:cover;object-position:center 45%">
-  <aside class="notes">B : trois usages différents. Une boucle fermée, un chemin pour une caméra, et une courbe qui ne décrit pas un lieu mais une valeur dans le temps.</aside>
+  <aside class="notes">Mohamed : trois usages différents. Une boucle fermée, un chemin pour une caméra, et une courbe qui ne décrit pas un lieu mais une valeur dans le temps.</aside>
 </section>
 
-<section class="slide code-diapo" data-code="boucle">
+<section data-orateur="Mohamed" class="slide code-diapo" data-code="boucle">
   <p class="etiquette">Code · 7 / 14</p><h2>Une cible qui tourne en boucle</h2>
 </section>
-<section class="slide code-diapo" data-code="rail">
+<section data-orateur="Mohamed" class="slide code-diapo" data-code="rail">
   <p class="etiquette">Code · 8 / 14</p><h2>Le rail de la caméra</h2>
 </section>
-<section class="slide code-diapo" data-code="recul">
+<section data-orateur="Mohamed" class="slide code-diapo" data-code="recul">
   <p class="etiquette">Code · 9 / 14</p><h2>Le recul du canon</h2>
 </section>
 
-<section class="slide">
+<section data-orateur="Zainab" class="slide">
   <p class="etiquette" data-a>Le jeu, version finale</p>
   <h2 data-a style="--i:1">Tout le décor est fait de courbes</h2>
   <div class="galerie">
@@ -298,26 +302,26 @@ aside.notes { display: none; }
     <div class="carte" data-a style="--i:5"><span class="pastille">4 Bézier</span><h3>Anneaux bonus</h3><p class="gris">Un cercle en 4 quarts. Les traverser double les points.</p></div>
   </div>
   <p class="petit gris" data-a style="--i:6;margin-top:22px">Dans le jeu, la touche <b>B</b> affiche tous les points de contrôle du décor.</p>
-  <aside class="notes">A : survoler les cartes. Tout repose sur trois fonctions de courbes, puis deux façons de les transformer en objets 3D. On va les montrer.</aside>
+  <aside class="notes">Zainab : survoler les cartes. Tout repose sur trois fonctions de courbes, puis deux façons de les transformer en objets 3D. On va les montrer.</aside>
 </section>
 
-<section class="slide code-diapo" data-code="chaine">
+<section data-orateur="Zainab" class="slide code-diapo" data-code="chaine">
   <p class="etiquette">Code · 10 / 14</p><h2>Le rail : une chaîne de Bézier qui passe par les points</h2>
 </section>
-<section class="slide code-diapo" data-code="revolution">
+<section data-orateur="Zainab" class="slide code-diapo" data-code="revolution">
   <p class="etiquette">Code · 11 / 14</p><h2>Faire tourner un profil : phares, arbres, ballons</h2>
 </section>
-<section class="slide code-diapo" data-code="balayer">
+<section data-orateur="Zainab" class="slide code-diapo" data-code="balayer">
   <p class="etiquette">Code · 12 / 14</p><h2>Faire glisser un cercle : rails, arches, spirale</h2>
 </section>
-<section class="slide code-diapo" data-code="feux">
+<section data-orateur="Mohamed" class="slide code-diapo" data-code="feux">
   <p class="etiquette">Code · 13 / 14</p><h2>Feux d'artifice : 70 paraboles à la fois</h2>
 </section>
-<section class="slide code-diapo" data-code="herbe">
+<section data-orateur="Mohamed" class="slide code-diapo" data-code="herbe">
   <p class="etiquette">Code · 14 / 14</p><h2>Un brin d'herbe et le vent</h2>
 </section>
 
-<section class="slide">
+<section data-orateur="Mohamed et Zainab" class="slide">
   <p class="etiquette" data-a>À retenir</p>
   <h2 data-a style="--i:1">Quatre idées</h2>
   <div class="trois" style="margin-top:10px">
@@ -328,10 +332,10 @@ aside.notes { display: none; }
   <div class="carte" data-a style="--i:5;margin-top:24px;display:flex;gap:26px;align-items:center"><p class="grand" style="font-size:44px;color:var(--ciel)">4</p><div><h3>Une courbe devient un objet</h3><p class="petit gris">On la fait tourner autour d'un axe (révolution) ou on fait glisser un cercle le long d'elle (balayage). Tout le décor sort de ces deux gestes.</p></div></div>
   <p class="petit gris" data-a style="--i:6;margin-top:26px"><b>Limites :</b> les cibles ne vont pas à vitesse constante, la B-spline approche les points avec un petit écart, pas de vent ni de rebond.</p>
   <p class="petit gris" data-a style="--i:7;margin-top:12px">Le jeu a été développé avec Claude (Anthropic). Nous n'avons pas relu tout l'habillage (interface, sons, effets) ; les parties sur les courbes, présentées ici, ont été lues et comprises par le binôme.</p>
-  <aside class="notes">A et B : une idée chacun, puis la démo.</aside>
+  <aside class="notes">Mohamed : idées 1 et 2. Zainab : idées 3 et 4. Puis la démo.</aside>
 </section>
 
-<section class="slide">
+<section data-orateur="Mohamed et Zainab" class="slide">
   <p class="etiquette" data-a>Démo</p>
   <h2 data-a style="--i:1">Le jeu, directement dans la présentation</h2>
   <div class="demo" data-a style="--i:2">
@@ -342,10 +346,10 @@ aside.notes { display: none; }
       <p class="petit" id="demo-info">Les flèches ← → changent toujours de diapo, même pendant le jeu.</p>
     </div>
   </div>
-  <aside class="notes">A : lancer le parcours, tirer sur quelques cibles, passer un boulet dans un anneau doré. Touche B : tous les points de contrôle apparaissent. Puis tir sans air, touche V pour voir le triangle de la Bézier de côté. Puis F : la courbe devient une B-spline, la parabole grise reste pour comparer. B : touche C pour la caméra sur rail. Échap rend la souris, flèche droite pour finir.</aside>
+  <aside class="notes">Mohamed : lancer le parcours, tirer sur quelques cibles, passer un boulet dans un anneau doré. Touche Zainab : tous les points de contrôle apparaissent. Puis tir sans air, touche V pour voir le triangle de la Bézier de côté. Puis F : la courbe devient une B-spline, la parabole grise reste pour comparer. Zainab : touche C pour la caméra sur rail. Échap rend la souris, flèche droite pour finir.</aside>
 </section>
 
-<section class="slide" style="display:flex;flex-direction:column;justify-content:center">
+<section data-orateur="Mohamed et Zainab" class="slide" style="display:flex;flex-direction:column;justify-content:center">
   <h1 data-a>Merci.</h1>
   <p class="gris" data-a style="--i:1;margin-top:22px">Des questions ?</p>
   <p class="gris petit" data-a style="--i:2;margin-top:30px;font-family:Fragment,monospace">github.com/Moha-df/canon-courbes-godot</p>
@@ -1386,6 +1390,11 @@ function colorer(src) {
   }
   return out + esc(src.slice(last));
 }
+document.querySelectorAll(".slide[data-orateur]").forEach(s => {
+  const nom = s.dataset.orateur;
+  const cls = nom.includes(" et ") ? "deux" : nom === "Zainab" ? "zainab" : "";
+  s.insertAdjacentHTML("beforeend", `<p class="orateur ${cls}">${nom}</p>`);
+});
 document.querySelectorAll(".code-diapo").forEach(s => {
   const b = BLOCS[s.dataset.code];
   const lignes = b.code.split("\n").map((l, i) => `<div class="ligne" data-n="${i + 1}"><span class="num">${i + 1}</span><span class="txt">${colorer(l) || " "}</span></div>`).join("");
@@ -1451,7 +1460,7 @@ function majEtat() {
   history.replaceState(null, "", "#" + (courant + 1) + (s.dataset.code ? "." + s.etape : ""));
   document.getElementById("progres").style.width = ((courant + 1) / slides.length * 100) + "%";
   const a = s.querySelector("aside.notes");
-  notes.textContent = (courant + 1) + " / " + slides.length + "   " + (a ? a.textContent : s.dataset.code ? "Dérouler les étapes avec la flèche droite." : "");
+  notes.textContent = (courant + 1) + " / " + slides.length + "   [" + s.dataset.orateur + "]   " + (a ? a.textContent : s.dataset.code ? "Dérouler les étapes avec la flèche droite." : "");
 }
 function suivant() {
   const s = slides[courant];

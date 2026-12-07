@@ -97,7 +97,7 @@ scripts/
   rail_camera.gd    caméra sur rail et rail extrudé
   joueur.gd         déplacement FPS et place dans le wagon
   main.gd           partie (menu, décompte, score, combo, ralenti, fin) et interface
-presentation/       vulgarise.html : le code expliqué ligne par ligne ; index.html : première version
+presentation/       vulgarise.html : le code expliqué ligne par ligne ; premiere-version.html : première version ; script.html : le texte de l'oral (en ligne : /presentation)
   jouer/            page plein écran du jeu (QR code de la présentation)
   jeu/              export web du jeu
 Presenter.bat       serveur local + ouverture de la présentation

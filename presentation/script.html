@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Script de l'oral : canon et courbes</title>
+<style>
+@font-face { font-family: "Schibsted"; src: url(/fonts/schibstedgrotesk.woff2) format("woff2"); font-weight: 400 800; }
+@font-face { font-family: "Atkinson"; src: url(/fonts/atkinsonhyperlegible-400.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Atkinson"; src: url(/fonts/atkinsonhyperlegible-700.woff2) format("woff2"); font-weight: 700; }
+@font-face { font-family: "Fragment"; src: url(/fonts/fragmentmono-400.woff2) format("woff2"); }
+:root { --fond: #f5f6fa; --encre: #121a2f; --gris: #5b6478; --bord: #e2e5ee; --m: #4f46e5; --z: #0d9488; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: "Atkinson", Georgia, serif; background: var(--fond); color: var(--encre); font-size: 18px; line-height: 1.6; }
+main { max-width: 820px; margin: 0 auto; padding: 48px 22px 90px; }
+h1 { font-family: "Schibsted", sans-serif; font-size: 40px; letter-spacing: -.02em; line-height: 1.15; }
+.intro { color: var(--gris); margin: 14px 0 22px; }
+.filtres { position: sticky; top: 0; background: var(--fond); padding: 12px 0; display: flex; gap: 8px; flex-wrap: wrap; z-index: 2; border-bottom: 1px solid var(--bord); }
+.filtres button { font: 15px "Fragment", monospace; border: 1px solid var(--bord); background: #fff; color: var(--encre); padding: 7px 14px; border-radius: 99px; cursor: pointer; }
+.filtres button.on { background: var(--encre); color: #fff; border-color: var(--encre); }
+.resume { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 22px 0 8px; }
+.resume div { background: #fff; border: 1px solid var(--bord); border-radius: 12px; padding: 14px 18px; font-size: 16px; }
+.resume b { display: block; font-family: "Schibsted", sans-serif; font-size: 18px; }
+.diapo { background: #fff; border: 1px solid var(--bord); border-left: 5px solid var(--m); border-radius: 12px; padding: 18px 22px; margin-top: 16px; }
+.diapo.z { border-left-color: var(--z); }
+.diapo.d { border-left-color: var(--gris); }
+.tete { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-family: "Fragment", monospace; font-size: 14px; color: var(--gris); }
+.qui { color: var(--m); }
+.z .qui { color: var(--z); }
+.d .qui { color: var(--encre); }
+.diapo h2 { font-family: "Schibsted", sans-serif; font-size: 22px; margin: 4px 0 8px; }
+.diapo p + p { margin-top: 8px; }
+.geste { font-size: 16px; color: var(--gris); font-style: italic; }
+.cache { display: none; }
+@media (max-width: 600px) { .resume { grid-template-columns: 1fr; } h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Script de l'oral</h1>
+<p class="intro">Un canon, des courbes. Mohamed De Franceschi et Zainab Elamri. Environ 15 minutes. Le texte est à dire avec ses mots, pas à lire. Sur les diapos de code, chaque appui sur la flèche droite surligne la ligne suivante : on commente ce qui s'affiche à droite.</p>
+
+<div class="filtres">
+  <button class="on" data-f="tout">Tout</button>
+  <button data-f="m">Mohamed</button>
+  <button data-f="z">Zainab</button>
+</div>
+
+<div class="resume">
+  <div><b style="color:var(--m)">Mohamed</b>Diapos 1-2, 6-9, 14-17, 22-23. Intro, parabole = Bézier, simulation avec l'air, autres usages, feux et herbe.</div>
+  <div><b style="color:var(--z)">Zainab</b>Diapos 3-5, 10-13, 18-21. Rappels Bézier et B-spline, lissage, assemblage, boulet, décor.</div>
+</div>
+
+<section class="diapo m"><div class="tete"><span>1 · Titre</span><span class="qui">Mohamed</span></div><h2>Un canon, des courbes</h2>
+<p>Bonjour. On va vous montrer comment un jeu peut dessiner la trajectoire d'un boulet avant même de tirer, avec les courbes vues en cours. Si vous voulez jouer pendant l'oral, le QR code ouvre le jeu sur téléphone.</p>
+<p class="geste">Laisser le QR code quelques secondes.</p></section>
+
+<section class="diapo m"><div class="tete"><span>2 · Le projet</span><span class="qui">Mohamed</span></div><h2>Un petit jeu de tir au canon</h2>
+<p>On est assis dans un wagon qui roule sur un rail, et on tire sur des cibles. Ce qui nous intéresse, ce sont les pointillés : ils montrent où le boulet va passer avant le tir. Tout le décor est aussi construit avec des courbes. Première question : comment calculer ces pointillés ?</p></section>
+
+<section class="diapo z"><div class="tete"><span>3 · Comment on a travaillé</span><span class="qui">Zainab</span></div><h2>Le jeu a été fait avec l'aide de Claude</h2>
+<p>On le dit franchement : une IA a écrit une grande partie du jeu. On n'a pas relu tout l'habillage, comme les menus, les sons ou la version téléphone. Par contre, tout ce qui touche aux courbes, on l'a lu et compris, et c'est ce qu'on vous présente. Les algorithmes de courbes restent simples, quelques formules, et le reste du jeu est construit par-dessus.</p></section>
+
+<section class="diapo z"><div class="tete"><span>4 · Rappel</span><span class="qui">Zainab</span></div><h2>Une courbe de Bézier</h2>
+<p>On place quelques points de contrôle. La courbe part du premier, arrive au dernier, et les points du milieu l'attirent comme des aimants, sans qu'elle passe dessus. Pour trouver un point, on coupe chaque segment au même pourcentage et on recommence : c'est de Casteljau, l'animation à droite.</p></section>
+
+<section class="diapo z"><div class="tete"><span>5 · Rappel</span><span class="qui">Zainab</span></div><h2>Une B-spline</h2>
+<p>C'est une chaîne de petits morceaux de courbe collés sans cassure. Quand on bouge un point, seuls les morceaux voisins changent, en rose : c'est le contrôle local. En échange, la courbe ne passe pas par ses points. On verra comment on corrige ça.</p>
+<p class="geste">Passer la parole à Mohamed.</p></section>
+
+<section class="diapo m"><div class="tete"><span>6 · L'idée</span><span class="qui">Mohamed</span></div><h2>Parabole = Bézier à 3 points</h2>
+<p>La phrase à retenir de l'oral : sans air, le vol d'un boulet est exactement une Bézier à 3 points. L'accélération d'un boulet, c'est la gravité, constante. La trajectoire est donc un polynôme de degré 2, une Bézier de degré 2. Avec l'air, il n'y a plus de formule : on simule le vol, puis on lisse avec une B-spline. La suite déroule le code.</p></section>
+
+<section class="diapo m"><div class="tete"><span>7 · Code 1</span><span class="qui">Mohamed</span></div><h2>Combien de temps le boulet vole</h2>
+<p>Avant de dessiner, il faut savoir quand le boulet touche le sol. La hauteur est une équation du second degré en t. On calcule le discriminant et on garde la racine positive : c'est la durée du vol, T.</p></section>
+
+<section class="diapo m"><div class="tete"><span>8 · Code 2</span><span class="qui">Mohamed</span></div><h2>Les 3 points de la Bézier</h2>
+<p>P0, c'est la bouche du canon. P1, c'est là où serait le boulet à mi-vol s'il n'y avait pas de gravité. P2, c'est l'arrivée : tout droit pendant T, puis on descend de un demi g T². Ensuite, bezier2 mélange les 3 points avec des poids qui font toujours 1. On l'appelle 61 fois pour les pointillés.</p></section>
+
+<section class="diapo m"><div class="tete"><span>9 · Code 3</span><span class="qui">Mohamed</span></div><h2>Avec l'air : simuler pas à pas</h2>
+<p>L'air freine dans le sens opposé au mouvement, proportionnellement à la vitesse au carré. On avance par pas de 1/60 de seconde, comme le moteur physique de Godot, donc l'aperçu et le vrai boulet font le même calcul. On garde une position toutes les 12 images. Le boulet va moins loin que sans air, et ces positions vont servir de points de contrôle.</p>
+<p class="geste">Passer la parole à Zainab.</p></section>
+
+<section class="diapo z"><div class="tete"><span>10 · Code 4</span><span class="qui">Zainab</span></div><h2>Lisser avec une B-spline</h2>
+<p>Un morceau de B-spline utilise 4 points voisins avec des poids : au début c'est b qui compte le plus, au milieu b et c à égalité, à la fin c. Le morceau suivant démarre exactement là, donc pas de cassure. Problème : la courbe ne part pas du canon. La solution, la fonction serrer : on répète le premier et le dernier point trois fois, et la courbe part pile de la bouche du canon.</p></section>
+
+<section class="diapo z"><div class="tete"><span>11 · Code 5</span><span class="qui">Zainab</span></div><h2>Tout assembler</h2>
+<p>Cette fonction est appelée à chaque image, donc les pointillés suivent la souris. On calcule la durée du vol et les 3 points. Sans air, on échantillonne la Bézier. Avec l'air, on simule, on serre et on trace la B-spline, et on garde la parabole en gris pour comparer. Enfin on dessine le polygone de contrôle.</p></section>
+
+<section class="diapo z"><div class="tete"><span>12 · Dans le jeu</span><span class="qui">Zainab</span></div><h2>Le résultat vu de côté</h2>
+<p>À gauche, sans air : la Bézier et son triangle de contrôle P0, P1, P2. À droite, avec l'air : la B-spline est plus courte que la parabole grise. On voit directement l'effet du frottement.</p></section>
+
+<section class="diapo z"><div class="tete"><span>13 · Code 6</span><span class="qui">Zainab</span></div><h2>Faire voler le vrai boulet</h2>
+<p>Le boulet utilise la même accélération que l'aperçu, 60 fois par seconde. Le piège : à 60 mètres par seconde, il avance d'un mètre par image et pourrait traverser une planche fine sans la voir. On lance donc un rayon entre l'ancienne et la nouvelle position. S'il touche quelque chose, impact. Sinon, le boulet avance.</p>
+<p class="geste">Passer la parole à Mohamed.</p></section>
+
+<section class="diapo m"><div class="tete"><span>14 · Aller plus loin</span><span class="qui">Mohamed</span></div><h2>Trois autres usages</h2>
+<p>Les courbes servent aussi ailleurs dans le jeu. Les cibles tournent sur une B-spline fermée. Une caméra de cinéma suit un rail en Bézier cubiques. Et le recul du canon est une courbe qui ne décrit pas un lieu, mais une valeur dans le temps.</p></section>
+
+<section class="diapo m"><div class="tete"><span>15 · Code 7</span><span class="qui">Mohamed</span></div><h2>Une cible qui tourne en boucle</h2>
+<p>Avec une boucle fermée, il y a autant de morceaux que de points. La partie entière de s donne le numéro du morceau, la partie décimale donne t. Le modulo fait repartir les indices au début, donc la boucle est lisse partout, même au raccord. Sans modulo, 6 points ne donnent que 3 morceaux : c'est le cas du canon.</p></section>
+
+<section class="diapo m"><div class="tete"><span>16 · Code 8</span><span class="qui">Mohamed</span></div><h2>Le rail de la caméra</h2>
+<p>On place 6 points sur un cercle autour de la scène, avec une hauteur qui monte et descend. Chaque point a deux poignées le long de la tangente, avec la longueur qui imite un arc de cercle. Godot relie les points en Bézier cubiques, et la caméra glisse dessus avec un PathFollow3D.</p></section>
+
+<section class="diapo m"><div class="tete"><span>17 · Code 9</span><span class="qui">Mohamed</span></div><h2>Le recul du canon</h2>
+<p>Une Curve de Godot donne une valeur pour chaque instant. 3 points suffisent : repos, recul maximum très vite, puis retour doux. On lit la courbe avec sample et on multiplie par 30 cm. Pour changer la sensation du tir, on bouge les points sans toucher au code.</p>
+<p class="geste">Passer la parole à Zainab.</p></section>
+
+<section class="diapo z"><div class="tete"><span>18 · Version finale</span><span class="qui">Zainab</span></div><h2>Tout le décor est fait de courbes</h2>
+<p>Dans la version finale, tout le décor vient des courbes : le rail, les phares, les arbres, les arches, l'herbe, les feux d'artifice. Tout repose sur trois fonctions de courbes, puis deux façons de transformer une courbe en objet 3D. Dans le jeu, la touche B affiche tous les points de contrôle.</p></section>
+
+<section class="diapo z"><div class="tete"><span>19 · Code 10</span><span class="qui">Zainab</span></div><h2>Le rail : une chaîne de Bézier</h2>
+<p>On choisit les points par où le rail doit passer. Entre deux voisins, on met une Bézier cubique, et la fonction invente ses deux poignées à partir du point d'avant et du point d'après. En chaque point, les deux poignées sont alignées et de même longueur : la tangente est continue, le wagon ne sent aucun à-coup.</p></section>
+
+<section class="diapo z"><div class="tete"><span>20 · Code 11</span><span class="qui">Zainab</span></div><h2>Faire tourner un profil</h2>
+<p>On dessine la moitié d'un objet, son profil, avec une Bézier cubique. Puis on le fait tourner autour d'un axe, comme un potier : chaque point décrit un cercle. On relie les cercles par des triangles. Phares, arbres, ballons : seuls les 4 points du profil changent.</p></section>
+
+<section class="diapo z"><div class="tete"><span>21 · Code 12</span><span class="qui">Zainab</span></div><h2>Faire glisser un cercle</h2>
+<p>Là, on fait glisser un petit cercle le long d'une courbe pour obtenir un tube. Le cercle doit rester perpendiculaire à la courbe, et on fait tourner son repère le moins possible d'un point à l'autre pour que le tube ne se torde pas. Le rayon peut changer : les arches s'affinent vers le haut.</p>
+<p class="geste">Passer la parole à Mohamed.</p></section>
+
+<section class="diapo m"><div class="tete"><span>22 · Code 13</span><span class="qui">Mohamed</span></div><h2>Feux d'artifice</h2>
+<p>Une gerbe, c'est 70 étincelles, et chaque étincelle est un petit boulet de canon. On réutilise la même fonction que l'aperçu du tir pour avoir les 3 points de contrôle d'un bout de parabole. On ne dessine que la fin du trajet, qui s'efface vers l'arrière.</p></section>
+
+<section class="diapo m"><div class="tete"><span>23 · Code 14</span><span class="qui">Mohamed</span></div><h2>Un brin d'herbe et le vent</h2>
+<p>Un brin d'herbe est aussi une Bézier à 3 points : le pied, un point juste au-dessus, et la pointe décalée. On l'élargit en ruban qui s'affine. Pour le vent, la carte graphique déplace la pointe et laisse le pied fixe. C'est comme si le vent poussait le dernier point de contrôle.</p></section>
+
+<section class="diapo d"><div class="tete"><span>24 · À retenir</span><span class="qui">Mohamed puis Zainab</span></div><h2>Quatre idées</h2>
+<p><b>Mohamed :</b> un, sans air, une parabole est une Bézier à 3 points, sans approximation. Deux, quand il n'y a pas de formule, on simule puis on lisse avec une B-spline.</p>
+<p><b>Zainab :</b> trois, l'aperçu, le boulet, la fontaine et les feux font le même calcul. Quatre, une courbe devient un objet en la faisant tourner ou en faisant glisser un cercle dessus. Côté limites : les cibles ne vont pas à vitesse constante, et il n'y a ni vent ni rebond.</p></section>
+
+<section class="diapo d"><div class="tete"><span>25 · Démo</span><span class="qui">Mohamed joue, Zainab commente</span></div><h2>Le jeu en direct</h2>
+<p class="geste">Mohamed : lancer le parcours, tirer sur quelques cibles, passer dans un anneau doré. Touche B pour les points de contrôle. Tir sans air, V pour la vue de côté, puis F pour passer à la B-spline. Zainab annonce ce qu'on voit à chaque touche, puis C pour la caméra sur rail. Échap pour rendre la souris, flèche droite pour finir.</p></section>
+
+<section class="diapo d"><div class="tete"><span>26 · Fin</span><span class="qui">Les deux</span></div><h2>Merci</h2>
+<p>Merci de nous avoir écoutés. Est-ce que vous avez des questions ?</p>
+<p class="geste">Questions sur le cours : celui qui a présenté la partie répond.</p></section>
+</main>
+<script>
+document.querySelectorAll(".filtres button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".filtres button").forEach(x => x.classList.toggle("on", x === b));
+  const f = b.dataset.f;
+  document.querySelectorAll(".diapo").forEach(d => d.classList.toggle("cache", f !== "tout" && !d.classList.contains(f) && !d.classList.contains("d")));
+}));
+</script>
+</body>
+</html>
