@@ -10,7 +10,7 @@
 - Bug corrigé : Windows a les animations désactivées sur ce PC → Chrome signale prefers-reduced-motion → toutes les animations coupées et courbes « dessine » invisibles. Règle reduced-motion retirée (ici et dans `_deck`).
 
 - 07/12 : binôme = Zainab Elamri. Diapos réparties (prénom en bas à droite de chaque diapo, `data-orateur`) : Mohamed 1-2, 6-9, 14-17, 22-23 ; Zainab 3-5, 10-13, 18-21 ; 24-26 à deux. Notes alignées.
-- Script de l'oral : `presentation/script.html`, servi sur Vercel à `/presentation` (ancienne `index.html` renommée `premiere-version.html` pour libérer la route).
+- Script de l'oral (technique, une entrée par appui de flèche sur les diapos de code, questions du jury) : `presentation/script.html`, généré par `outils/generer_script.py` (modifier le texte dans ce script puis relancer), servi sur Vercel à `/presentation` (ancienne `index.html` renommée `premiere-version.html` pour libérer la route).
 - Fichiers internes (CLAUDE.md, SUIVI.md, captures, PDF du cours) désormais versionnés, à la demande de Mohamed, pour que Zainab voie tout.
 
 ## Reste à faire
