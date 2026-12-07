@@ -9,8 +9,10 @@
 - Export web (presentation/jeu/, 39 Mo) intégré sur la diapo Démo ; `Presenter.bat` lance un serveur local PowerShell (port 8642). Flèches ←/→ relayées depuis le jeu vers la présentation.
 - Bug corrigé : Windows a les animations désactivées sur ce PC → Chrome signale prefers-reduced-motion → toutes les animations coupées et courbes « dessine » invisibles. Règle reduced-motion retirée (ici et dans `_deck`).
 
-- 07/12 : binôme = Zainab Elamri. Diapos réparties (prénom en bas à droite de chaque diapo, `data-orateur`) : Mohamed 1-2, 6-9, 14-17, 22-23 ; Zainab 3-5, 10-13, 18-21 ; 24-26 à deux. Notes alignées.
-- Script de l'oral (technique, une entrée par appui de flèche sur les diapos de code, questions du jury) : `presentation/script.html`, généré par `outils/generer_script.py` (modifier le texte dans ce script puis relancer), servi sur Vercel à `/presentation` (ancienne `index.html` renommée `premiere-version.html` pour libérer la route).
+- 07/12 : binôme = Zainab Elamri. Prénom de l'orateur en bas à droite de chaque diapo (`data-orateur`).
+- 07/12, refonte (demande de Mohamed : un seul point technique par personne, le reste vulgarisé) : 18 diapos au lieu de 26. Code montré : `controle` (Mohamed, diapo 7, parabole = Bézier) et `bspline` (Zainab, diapo 11, lissage + serrer). Le reste en images du jeu actuel (`presentation/img/*.jpg`, capturées avec un pilote Godot hors dépôt) : vues de côté sans air / avec air, rail et cibles, révolution (phare), balayage (arches), herbe, feux. Nouvelle animation `intro-simu` (diapo 10). Blocs JS et entrées COURS des 12 autres blocs supprimés.
+- Répartition : Mohamed 1-2, 5-8, 13, 15 ; Zainab 3-4, 9-12, 14 ; 16-18 à deux.
+- Script de l'oral : `presentation/script.html`, généré par `outils/generer_script.py` (textes dans DIRE et DIAPOS, puis relancer), servi sur Vercel à `/presentation` (ancienne `index.html` renommée `premiere-version.html`).
 - Fichiers internes (CLAUDE.md, SUIVI.md, captures, PDF du cours) désormais versionnés, à la demande de Mohamed, pour que Zainab voie tout.
 
 ## Reste à faire
