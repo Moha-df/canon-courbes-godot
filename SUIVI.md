@@ -12,6 +12,7 @@
 - 07/12 : binôme = Zainab Elamri. Prénom de l'orateur en bas à droite de chaque diapo (`data-orateur`).
 - 07/12, refonte (demande de Mohamed : un seul point technique par personne, le reste vulgarisé) : 18 diapos au lieu de 26. Code montré : `controle` (Mohamed, diapo 7, parabole = Bézier) et `bspline` (Zainab, diapo 11, lissage + serrer). Le reste en images du jeu actuel (`presentation/img/*.jpg`, capturées avec un pilote Godot hors dépôt) : vues de côté sans air / avec air, rail et cibles, révolution (phare), balayage (arches), herbe, feux. Nouvelle animation `intro-simu` (diapo 10). Blocs JS et entrées COURS des 12 autres blocs supprimés.
 - Répartition (inversée le 07/12 à la demande de Mohamed, la Bézier est plus simple pour Zainab) : Zainab 3-8, 13-14 (sans air, code `controle`) ; Mohamed 1-2, 9-12, 15 (avec l'air, code `bspline`) ; 16-18 à deux.
+- Page `/explication` (`presentation/explication.html`, générée par `outils/generer_explication.py` depuis `outils/explication_modele.html` : le code est recopié de `scripts/`, ne pas éditer la page à la main) : glossaire des variables, code ligne par ligne (survol = surlignage), 5 ateliers interactifs, questions du jury, antisèche.
 - Script de l'oral : `presentation/script.html`, généré par `outils/generer_script.py` (textes dans DIRE et DIAPOS, puis relancer), servi sur Vercel à `/presentation` (ancienne `index.html` renommée `premiere-version.html`).
 - Fichiers internes (CLAUDE.md, SUIVI.md, captures, PDF du cours) désormais versionnés, à la demande de Mohamed, pour que Zainab voie tout.
 
