@@ -19,6 +19,10 @@ Projet de l'oral de Modélisation de scènes numérisées. On tire au canon en v
 - **Ralenti** (clic droit) : le temps ralentit tant que la jauge bleue n'est pas vide ; elle se recharge en touchant.
 - L'aperçu de trajectoire s'arrête sur le premier obstacle et devient **rose** quand le tir va toucher une cible.
 
+**Le décor**, lui aussi fait de courbes : herbe agitée par le vent (chaque brin est une Bézier quadratique), fleurs, rivière, fontaine (chaque jet est une parabole), guirlandes lumineuses le long du rail, aurores en rubans, oiseaux et montgolfières sur des B-splines, îles volantes avec cascades, étoiles filantes, feux d'artifice (chaque étincelle est la même Bézier quadratique que le boulet).
+
+**Sur téléphone** : glisser pour viser, toucher pour tirer, boutons pour la puissance et le ralenti. La page `presentation/jouer/` affiche le jeu seul en plein écran (c'est elle que vise le QR code de la présentation).
+
 **Tir libre** (touche 2) : le mode d'origine, à pied, les cibles réapparaissent.
 
 Commandes :
@@ -86,11 +90,15 @@ scripts/
   cible_bspline.gd  cible (B-spline fermée ou fixe) : anneau, ballon, lanterne
   anneau.gd         anneau bonus x2
   effets.gd         particules et textes flottants
+  vegetation.gd     herbe et fleurs (brins en Bézier quadratique, vent dans le shader)
+  ciel.gd           aurores, oiseaux, montgolfières, îles volantes, étoiles filantes
+  feux.gd           feux d'artifice et gerbes d'étincelles (paraboles)
   sons.gd           bruitages générés
   rail_camera.gd    caméra sur rail et rail extrudé
   joueur.gd         déplacement FPS et place dans le wagon
   main.gd           partie (menu, décompte, score, combo, ralenti, fin) et interface
 presentation/       vulgarise.html : le code expliqué ligne par ligne ; index.html : première version
+  jouer/            page plein écran du jeu (QR code de la présentation)
   jeu/              export web du jeu
 Presenter.bat       serveur local + ouverture de la présentation
 ```

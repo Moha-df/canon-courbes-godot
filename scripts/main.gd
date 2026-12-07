@@ -3,6 +3,7 @@ extends Node3D
 
 const Joueur := preload("res://scripts/joueur.gd")
 const RailCamera := preload("res://scripts/rail_camera.gd")
+const Ciel := preload("res://scripts/ciel.gd")
 const FICHIER_RECORD := "user://records.cfg"
 
 const SHADER_SOL := """
@@ -36,6 +37,9 @@ var rail := RailCamera.new(parcours.centre, 125.0, 8, 42.0, 10.0)
 var camera_cote := Camera3D.new()
 var sons := Sons.new()
 var wagon := Node3D.new()
+var ciel := Ciel.new(parcours.centre)
+var feux := Feux.new()
+var tactile := false      # téléphone ou tablette
 
 var etat := Etat.TITRE
 var mode := ""
@@ -54,6 +58,14 @@ var _decompte := 0.0
 var _secousse := 0.0
 var _gel := 0.0
 var _dernier_ms := 0
+var _prochain_feu := 1.0
+var _fin_depuis := 0.0
+var _combo_fete := false
+var _ralenti_tactile := false
+var _toucher_ms := 0
+var _toucher_pos := Vector2.ZERO
+var _bouton_ms := 0
+var _boutons: Control
 
 var _score_lbl: Label
 var _info_lbl: Label
@@ -73,9 +85,18 @@ func _ready() -> void:
 	Engine.time_scale = 1.0
 	add_to_group("jeu")
 	add_child(sons)
+	tactile = OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.has_feature("mobile")
+	Joueur.tactile = tactile
+	joueur.canon.tactile = tactile
 	_creer_decor()
 	add_child(parcours)
 	Niveau.construire(self, parcours)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	Vegetation.planter(self, parcours, rng, 2500 if tactile else 5000, 600 if tactile else 900)
+	add_child(ciel)
+	feux.sons = sons
+	add_child(feux)
 	add_child(rail)
 	_creer_wagon()
 	add_child(joueur)
@@ -110,9 +131,9 @@ func _titre() -> void:
 	_ecran.visible = true
 	_grand_titre.text = "CANON & COURBES"
 	_ecran_txt.text = "Un tour de wagon sur un rail en Bézier : explose un maximum de cibles !\n\n" \
-		+ "[Clic] ou [1]   Parcours          [2]   Tir libre\n\n" \
+		+ ("[Toucher l'écran]   Parcours\n\n" if tactile else "[Clic] ou [1]   Parcours          [2]   Tir libre\n\n") \
 		+ "Record : %d\n\n" % record \
-		+ "Souris : viser     Molette : puissance     Clic droit : ralenti\n" \
+		+ ("Glisser : viser     Toucher : tirer     Boutons : puissance et ralenti\n" if tactile else "Souris : viser     Molette : puissance     Clic droit : ralenti\n") \
 		+ "Les anneaux dorés doublent les points du boulet qui les traverse.\n" \
 		+ "Enchaîne les cibles sans rater : le combo monte jusqu'à x5."
 	for e in _etoiles:
@@ -160,6 +181,8 @@ func _fin() -> void:
 	rail.placer(0.0)
 	rail.camera.make_current()
 	sons.jouer("fin")
+	_fin_depuis = 0.0
+	_prochain_feu = 0.2
 	var nouveau := score > record
 	if nouveau:
 		record = score
@@ -176,7 +199,7 @@ func _fin() -> void:
 	_grand_titre.text = "PARCOURS TERMINÉ"
 	_ecran_txt.text = "\n\n\nScore : %d%s\n\n" % [score, "      NOUVEAU RECORD !" if nouveau else "      (record : %d)" % record] \
 		+ "Cibles : %d / %d      Précision : %d %%      Meilleur combo : x%d\n\n" % [cibles_detruites, _cibles.size(), int(precision), mini(meilleur_combo, 5)] \
-		+ "[R] rejouer      [M] menu"
+		+ ("[Toucher] rejouer" if tactile else "[Clic] ou [R] rejouer      [M] menu")
 	for i in _etoiles.size():
 		var e := _etoiles[i]
 		e.visible = true
@@ -196,7 +219,10 @@ func _process(delta: float) -> void:
 	var maintenant := Time.get_ticks_msec()
 	var reel := 0.0 if _dernier_ms == 0 else clampf((maintenant - _dernier_ms) / 1000.0, 0.0, 0.1)
 	_dernier_ms = maintenant
-	var en_pause := mode == "parcours" and etat != Etat.FIN and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+	var en_pause := mode == "parcours" and etat != Etat.FIN and not tactile and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+	_feux_d_artifice(reel)
+	var taille_ecran := get_viewport().get_visible_rect().size
+	joueur.camera.keep_aspect = Camera3D.KEEP_WIDTH if taille_ecran.y > taille_ecran.x else Camera3D.KEEP_HEIGHT
 
 	if etat == Etat.DECOMPTE and not en_pause:
 		var avant := ceili(_decompte)
@@ -242,7 +268,8 @@ func _placer_sur_rail(d: float, immediat := false, reel := 0.0) -> void:
 
 # Clic droit : le temps ralentit tant qu'il reste de la jauge. Elle se recharge en touchant.
 func _gerer_ralenti(reel: float, en_pause: bool) -> void:
-	var veut := etat == Etat.JEU and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and jauge > 0.0 and not en_pause
+	var appui := _ralenti_tactile if tactile else Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	var veut := etat == Etat.JEU and appui and jauge > 0.0 and not en_pause
 	if veut:
 		jauge = maxf(jauge - reel / 4.0, 0.0)
 	else:
@@ -266,6 +293,25 @@ func au_tir(_pos: Vector3) -> void:
 	_secousse = maxf(_secousse, 0.4)
 
 
+func etincelles(pos: Vector3, couleur: Color) -> void:
+	feux.eclater(pos, couleur, 40, 10.0)
+
+
+# Feux d'artifice sur l'écran titre et à la fin : des fusées autour du circuit
+func _feux_d_artifice(reel: float) -> void:
+	if etat == Etat.FIN:
+		_fin_depuis += reel
+	if etat != Etat.TITRE and etat != Etat.FIN:
+		return
+	_prochain_feu -= reel
+	if _prochain_feu > 0.0:
+		return
+	var intense := etat == Etat.FIN and _fin_depuis < 7.0
+	_prochain_feu = randf_range(0.15, 0.5) if intense else randf_range(0.8, 1.8)
+	var sol := parcours.centre + Vector3(randf_range(-70.0, 70.0), 0.0, randf_range(-70.0, 70.0))
+	feux.fusee(sol, randf_range(35.0, 65.0), Niveau.COULEURS[randi() % Niveau.COULEURS.size()].lightened(0.2))
+
+
 func boulet_rate(pos: Vector3) -> void:
 	sons.jouer("impact", randf_range(0.8, 1.1), _volume(pos))
 	if etat != Etat.JEU:
@@ -274,6 +320,7 @@ func boulet_rate(pos: Vector3) -> void:
 		Effets.texte(self, pos + Vector3.UP, "combo perdu", Color(0.8, 0.8, 0.9), 0.6)
 		sons.jouer("rate")
 	combo = 0
+	_combo_fete = false
 
 
 func anneau_traverse(anneau: Node3D, bonus: int) -> void:
@@ -311,8 +358,16 @@ func _sur_touchee(cible: Node3D, boulet) -> void:
 	_pulser(_score_lbl, 1.25, Color(1.0, 0.95, 0.6))
 	if mult > 1:
 		_pulser(_combo_lbl, 1.4, Color.WHITE)
+	if mult == 5 and not _combo_fete:
+		_combo_fete = true
+		_annoncer("COMBO MAX !", Color(1.0, 0.85, 0.3))
+		for k in 3:
+			feux.eclater(c.centre() + Vector3(randf_range(-4, 4), 4.0 + k * 2.0, randf_range(-4, 4)), Niveau.COULEURS[k], 60, 12.0)
 	if mode == "parcours" and cibles_detruites == _cibles.size():
 		_annoncer("TOUTES LES CIBLES !", Color(1.0, 0.85, 0.3))
+		var devant := joueur.global_position - joueur.global_basis.z * 30.0
+		for k in 6:
+			feux.fusee(Niveau._sol(devant) + Vector3(randf_range(-25, 25), 0.0, randf_range(-25, 25)), randf_range(25.0, 40.0), Niveau.COULEURS[k % 5])
 
 
 func _volume(pos: Vector3) -> float:
@@ -323,6 +378,11 @@ func _volume(pos: Vector3) -> float:
 # --- Commandes ------------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	if tactile and event is InputEventScreenTouch:
+		_toucher_tactile(event as InputEventScreenTouch)
+	if etat == Etat.FIN and event is InputEventMouseButton and event.pressed and _fin_depuis > 1.5:
+		get_tree().reload_current_scene()
+		return
 	if etat == Etat.TITRE:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			demarrer("parcours")
@@ -348,6 +408,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_V:
 			if etat != Etat.FIN:
 				basculer_vue_cote(not camera_cote.current)
+
+
+# Sur téléphone : un toucher court et immobile = un tir (glisser = viser, géré par le joueur)
+func _toucher_tactile(event: InputEventScreenTouch) -> void:
+	if event.pressed:
+		_toucher_ms = Time.get_ticks_msec()
+		_toucher_pos = event.position
+		return
+	var court := Time.get_ticks_msec() - _toucher_ms < 300
+	var immobile := event.position.distance_to(_toucher_pos) < 25.0
+	var sur_un_bouton := Time.get_ticks_msec() - _bouton_ms < 600
+	if court and immobile and not sur_un_bouton and etat == Etat.JEU and joueur.canon.actif:
+		joueur.canon.tirer()
 
 
 func _appliquer_vue_courbes() -> void:
@@ -391,29 +464,35 @@ func _vue_cote() -> void:
 func _creer_decor() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
-	var ciel := ProceduralSkyMaterial.new()
-	ciel.sky_top_color = Color(0.2, 0.36, 0.7)
-	ciel.sky_horizon_color = Color(0.98, 0.76, 0.6)
-	ciel.ground_horizon_color = Color(0.98, 0.76, 0.6)
-	ciel.ground_bottom_color = Color(0.3, 0.35, 0.45)
+	var ciel_mat := ProceduralSkyMaterial.new()
+	# Fin d'après-midi : haut du ciel_mat indigo, horizon pêche (et le soleil bas fait de longues ombres)
+	ciel_mat.sky_top_color = Color(0.12, 0.15, 0.4)
+	ciel_mat.sky_horizon_color = Color(1.0, 0.63, 0.47)
+	ciel_mat.sky_curve = 0.12
+	ciel_mat.ground_horizon_color = Color(1.0, 0.63, 0.47)
+	ciel_mat.ground_bottom_color = Color(0.25, 0.22, 0.32)
+	ciel_mat.sun_angle_max = 40.0
 	env.sky = Sky.new()
-	env.sky.sky_material = ciel
+	env.sky.sky_material = ciel_mat
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.ssao_enabled = true
 	env.glow_enabled = true
-	env.glow_intensity = 0.6
+	env.glow_intensity = 0.7
+	env.glow_bloom = 0.08
+	env.glow_hdr_threshold = 0.9
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.9, 0.75, 0.7)
-	env.fog_density = 0.0035
+	env.fog_light_color = Color(0.95, 0.62, 0.52)
+	env.fog_density = 0.003
 	env.fog_sky_affect = 0.0
 	var monde := WorldEnvironment.new()
 	monde.environment = env
 	add_child(monde)
 
 	var soleil := DirectionalLight3D.new()
-	soleil.rotation_degrees = Vector3(-38.0, -40.0, 0.0)
-	soleil.light_color = Color(1.0, 0.93, 0.82)
+	soleil.rotation_degrees = Vector3(-20.0, -40.0, 0.0)
+	soleil.light_color = Color(1.0, 0.78, 0.58)
+	soleil.light_energy = 1.25
 	soleil.shadow_enabled = true
 	soleil.directional_shadow_max_distance = 160.0
 	add_child(soleil)
@@ -542,6 +621,29 @@ func _creer_interface() -> void:
 	_ecran_txt = _etiquette(_ecran, 26)
 	_centree(_ecran_txt, 40.0)
 
+	# Boutons pour téléphone (en bas à droite)
+	_boutons = HBoxContainer.new()
+	_boutons.anchor_left = 1.0
+	_boutons.anchor_right = 1.0
+	_boutons.anchor_top = 1.0
+	_boutons.anchor_bottom = 1.0
+	_boutons.offset_left = -470.0
+	_boutons.offset_right = -20.0
+	_boutons.offset_top = -140.0
+	_boutons.offset_bottom = -60.0
+	_boutons.add_theme_constant_override("separation", 14)
+	hud.add_child(_boutons)
+	for texte in ["-", "+", "RALENTI", "F"]:
+		var b := Button.new()
+		b.text = texte
+		b.custom_minimum_size = Vector2(190 if texte == "RALENTI" else 80, 80)
+		b.add_theme_font_size_override("font_size", 30)
+		b.modulate = Color(1, 1, 1, 0.8)
+		b.focus_mode = Control.FOCUS_NONE
+		_boutons.add_child(b)
+		b.button_down.connect(_bouton.bind(texte, true))
+		b.button_up.connect(_bouton.bind(texte, false))
+
 	# Étoiles de fin : des polygones à 10 sommets (rayons alternés)
 	var forme := PackedVector2Array()
 	for i in 10:
@@ -561,6 +663,7 @@ func _maj_interface(en_pause: bool) -> void:
 		_etoiles[i].position = Vector2(taille.x * 0.5 + (i - 1) * 120.0, taille.y * 0.5 - 120.0)
 
 	var jeu_visible := etat != Etat.TITRE and etat != Etat.FIN
+	_boutons.visible = tactile and jeu_visible
 	for c: Control in [_score_lbl, _info_lbl, _viseur, _combo_lbl, _aide, _ralenti]:
 		c.visible = jeu_visible
 	_progression.visible = jeu_visible and mode == "parcours"
@@ -583,6 +686,9 @@ func _maj_interface(en_pause: bool) -> void:
 	var canon := joueur.canon
 	var traj := "parabole = Bézier quadratique (3 points de contrôle)" if canon.frottement == 0.0 \
 		else "frottement : B-spline cubique sur la simulation (%d points)" % canon.controles.size()
+	if tactile:
+		_aide.text = "Vitesse %d m/s      Glisser : viser   Toucher : tirer" % canon.vitesse
+		return
 	_aide.text = "Trajectoire : %s      Vitesse initiale : %d m/s (molette)\n" % [traj, canon.vitesse] \
 		+ "Clic : tirer   Clic droit : ralenti   F : frottement   B : voir les courbes   V : vue de côté   C : caméra rail   R : rejouer   M : menu"
 	if en_pause:
@@ -608,3 +714,20 @@ func _pulser(c: Control, force: float, couleur: Color) -> void:
 	var tw := c.create_tween().set_parallel().set_ignore_time_scale()
 	tw.tween_property(c, "scale", Vector2.ONE, 0.2).from(Vector2.ONE * force)
 	tw.tween_property(c, "modulate", Color.WHITE, 0.25).from(couleur)
+
+
+func _bouton(texte: String, appuye: bool) -> void:
+	_bouton_ms = Time.get_ticks_msec()
+	var canon := joueur.canon
+	match texte:
+		"RALENTI":
+			_ralenti_tactile = appuye
+		"-":
+			if appuye:
+				canon.vitesse = maxf(canon.vitesse - 4.0, 10.0)
+		"+":
+			if appuye:
+				canon.vitesse = minf(canon.vitesse + 4.0, 60.0)
+		"F":
+			if appuye:
+				canon.basculer_frottement()

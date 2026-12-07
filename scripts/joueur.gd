@@ -15,6 +15,8 @@ var sur_rail := false
 var cap_rail := 0.0     # direction du rail (angle autour de Y)
 var _lacet := 0.0       # rotation de la tête choisie à la souris
 
+static var tactile := false   # téléphone / tablette : on vise en glissant le doigt
+
 
 func _ready() -> void:
 	collision_layer = 2   # les boulets ne testent que la couche 1
@@ -33,7 +35,12 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and controle and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventScreenDrag and controle and tactile:
+		var s := 2.2 / maxf(DisplayServer.window_get_size().y, 1.0)
+		_lacet -= event.relative.x * s
+		camera.rotate_x(-event.relative.y * s)
+		camera.rotation.x = clampf(camera.rotation.x, -1.4, 1.4)
+	elif event is InputEventMouseMotion and controle and not tactile and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var lent := Engine.time_scale < 0.9   # visée plus fine pendant le ralenti
 		var s := SENSIBILITE * (0.6 if lent else 1.0)
 		_lacet -= event.relative.x * s
@@ -41,7 +48,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera.rotation.x = clampf(camera.rotation.x, -1.4, 1.4)
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed and controle:
+	elif event is InputEventMouseButton and event.pressed and controle and not tactile:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 

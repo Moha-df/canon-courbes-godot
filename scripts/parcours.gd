@@ -74,13 +74,15 @@ func _ready() -> void:
 
 	# Traverses tous les 1,2 m et piliers tous les 9 m (MultiMesh : un seul objet pour des centaines)
 	var traverse := BoxMesh.new()
-	traverse.size = Vector3(1.9, 0.12, 0.35)
+	traverse.size = Vector3(3.5, 0.12, 0.35)
 	var pilier := CylinderMesh.new()
 	pilier.top_radius = 0.18
 	pilier.bottom_radius = 0.3
 	pilier.height = 1.0
-	_repeter(traverse, 1.2, Structures.matiere(Color(0.3, 0.32, 0.4)), false)
+	_repeter(traverse, 1.125, Structures.matiere(Color(0.3, 0.32, 0.4)), false)
 	_repeter(pilier, 9.0, Structures.matiere(Color(0.92, 0.9, 0.85)), true)
+
+	_guirlandes()
 
 	# Polygone de contrôle de la chaîne (visible avec la touche B)
 	var poly := LigneCourbe.new(Color(1.0, 0.9, 0.3, 0.6))
@@ -111,3 +113,77 @@ func _repeter(mesh: Mesh, ecart: float, mat: Material, jusquau_sol: bool) -> voi
 	mmi.multimesh = mm
 	mmi.material_override = mat
 	add_child(mmi)
+
+
+const SHADER_AMPOULE := """
+shader_type spatial;
+render_mode unshaded, shadows_disabled;
+varying vec3 c;
+void vertex() { c = COLOR.rgb; }
+void fragment() { ALBEDO = c * 2.5; }
+"""
+
+
+# Guirlandes : des poteaux de chaque côté du rail, et entre deux poteaux un fil qui pend.
+# Le fil est une Bézier quadratique A -> P1 -> B : le milieu de la courbe est à mi-chemin
+# entre le milieu de [AB] et P1, donc pour une flèche f on met P1 à 2f sous le milieu.
+func _guirlandes() -> void:
+	var ecart := 9.0
+	var nb := int(longueur / ecart)
+	var poteau := CylinderMesh.new()
+	poteau.top_radius = 0.05
+	poteau.bottom_radius = 0.08
+	poteau.height = 3.5
+	var boule := SphereMesh.new()
+	boule.radius = 0.13
+	boule.height = 0.26
+	boule.radial_segments = 8
+	boule.rings = 4
+	var poteaux := MultiMesh.new()
+	poteaux.transform_format = MultiMesh.TRANSFORM_3D
+	poteaux.mesh = poteau
+	poteaux.instance_count = nb * 2
+	var ampoules := MultiMesh.new()
+	ampoules.transform_format = MultiMesh.TRANSFORM_3D
+	ampoules.use_colors = true
+	ampoules.mesh = boule
+	ampoules.instance_count = nb * 2 * 5
+	var couleurs := [Color(1.0, 0.4, 0.5), Color(1.0, 0.8, 0.3), Color(0.4, 0.9, 1.0), Color(0.6, 1.0, 0.5), Color(0.85, 0.55, 1.0)]
+	var n_ampoule := 0
+	for c in 2:
+		var signe := -1.0 if c == 0 else 1.0
+		var fil := PackedVector3Array()
+		for k in nb + 1:
+			var d := k * ecart
+			var a := _haut_du_poteau(d, signe)
+			var b := _haut_du_poteau(d + ecart, signe)
+			var p1 := (a + b) * 0.5 - Vector3.UP * 2.0 * 0.9
+			if k < nb:
+				poteaux.set_instance_transform(c * nb + k, Transform3D(Basis(), a - Vector3.UP * 1.75))
+				for i in 5:
+					var t := (i + 0.5) / 5.0
+					ampoules.set_instance_transform(n_ampoule, Transform3D(Basis(), Courbes.bezier2(a, p1, b, t) - Vector3.UP * 0.15))
+					ampoules.set_instance_color(n_ampoule, couleurs[(k + i) % couleurs.size()])
+					n_ampoule += 1
+			if k == nb:
+				break
+			for i in 8:
+				fil.append(Courbes.bezier2(a, p1, b, i / 8.0))
+		var ligne := LigneCourbe.new(Color(0.15, 0.15, 0.2))
+		add_child(ligne)
+		ligne.tracer(fil)
+	var mp := MultiMeshInstance3D.new()
+	mp.multimesh = poteaux
+	mp.material_override = Structures.matiere(Color(0.9, 0.85, 0.8))
+	add_child(mp)
+	var ma := MultiMeshInstance3D.new()
+	ma.multimesh = ampoules
+	ma.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ma.material_override = Structures.shader(SHADER_AMPOULE)
+	add_child(ma)
+
+
+func _haut_du_poteau(d: float, signe: float) -> Vector3:
+	var t := tangente_a(d)
+	var cote := Vector3(t.x, 0.0, t.z).normalized().cross(Vector3.UP)
+	return point_a(d) + cote * signe * 1.6 + Vector3.UP * 3.3

@@ -139,7 +139,8 @@ func touche(boulet: Node3D = null) -> void:
 	_flash = 1.0
 	_corps.collision_layer = 0
 	touchee.emit(self, boulet)
-	Effets.eclat(get_parent(), centre(), couleur, 40, 10.0)
+	# Gerbe d'étincelles : chacune suit une parabole (Bézier quadratique), voir feux.gd
+	get_tree().call_group("jeu", "etincelles", centre(), couleur)
 	var tw := create_tween()
 	tw.tween_property(self, "_echelle", 1.5, 0.07)
 	tw.tween_property(self, "_echelle", 0.0, 0.15)

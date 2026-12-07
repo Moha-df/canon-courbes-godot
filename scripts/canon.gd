@@ -8,6 +8,7 @@ var vitesse := 32.0
 var frottement := 0.0
 var controles: Array[Vector3] = []
 var actif := true
+var tactile := false      # sur téléphone, le tir vient d'un toucher (géré par main.gd)
 var afficher_controles := true
 var vise_cible := false      # l'aperçu finit sur une cible
 
@@ -80,7 +81,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or not actif:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or not actif or tactile:
 		return
 	if event is InputEventMouseButton and event.pressed:
 		match event.button_index:
@@ -88,7 +89,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_WHEEL_UP: vitesse = minf(vitesse + 2.0, 60.0)
 			MOUSE_BUTTON_WHEEL_DOWN: vitesse = maxf(vitesse - 2.0, 10.0)
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_F:
-		frottement = K_AIR if frottement == 0.0 else 0.0
+		basculer_frottement()
+
+
+func basculer_frottement() -> void:
+	frottement = K_AIR if frottement == 0.0 else 0.0
 
 
 func tirer() -> void:

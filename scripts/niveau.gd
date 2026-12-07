@@ -9,12 +9,34 @@ const CREME := Color(0.96, 0.93, 0.86)
 const COULEURS: Array[Color] = [Color(1.0, 0.32, 0.55), Color(0.3, 0.85, 1.0), Color(0.55, 0.95, 0.4),
 	Color(1.0, 0.7, 0.2), Color(0.7, 0.45, 1.0)]
 const Anneau := preload("res://scripts/anneau.gd")
+const Ciel := preload("res://scripts/ciel.gd")
+
+const SHADER_RIVIERE := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform float longueur = 40.0;
+void fragment() {
+	float bord = abs(UV.x - 0.5) * 2.0;
+	float courant = sin((UV.y * longueur - TIME * 0.6) * 6.2832 + sin(UV.x * 18.0 + UV.y * 300.0) * 1.2);
+	float ecume = smoothstep(0.75, 1.0, courant) * (0.4 + 0.6 * bord);
+	vec3 profond = vec3(0.08, 0.32, 0.45);
+	vec3 clair = vec3(0.35, 0.7, 0.75);
+	ALBEDO = mix(mix(profond, clair, bord * bord), vec3(0.95), ecume * 0.7);
+	ROUGHNESS = 0.08;
+	METALLIC = 0.2;
+	SPECULAR = 0.8;
+}
+"""
+
+static var riviere := PackedVector3Array()
 
 
 static func construire(jeu: Node3D, pc: Parcours) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2025
+	_riviere(jeu)
 	_paysage(jeu, pc, rng)
+	_fontaine(jeu, pc)
 	_station(jeu, pc)
 	_phares(jeu, pc, rng)
 	_anneaux(jeu, pc)
@@ -248,7 +270,7 @@ static func _paysage(jeu: Node3D, pc: Parcours, rng: RandomNumberGenerator) -> v
 	while plantes < 90 and essais < 600:
 		essais += 1
 		var p := c + Vector3(rng.randf_range(-130.0, 130.0), 0.0, rng.randf_range(-110.0, 110.0))
-		if _distance_au_rail(pc, p) < 8.0:
+		if _distance_au_rail(pc, p) < 8.0 or _distance_riviere(p) < 10.0:
 			continue
 		plantes += 1
 		var arbre := Node3D.new()
@@ -292,3 +314,62 @@ static func _distance_au_rail(pc: Parcours, p: Vector3, a_plat := true) -> float
 		var q := pc.echant[i]
 		proche = minf(proche, _sol(q).distance_to(_sol(p)) if a_plat else q.distance_to(p))
 	return proche
+
+
+
+# --- Rivière : une chaîne de Bézier posée au sol, élargie en ruban ---------------------------
+
+static func _riviere(jeu: Node3D) -> void:
+	var pts: Array[Vector3] = [Vector3(-230, 0.08, -125), Vector3(-150, 0.08, -90), Vector3(-95, 0.08, -102),
+		Vector3(-45, 0.08, -70), Vector3(0, 0.08, -62), Vector3(45, 0.08, -72), Vector3(100, 0.08, -112),
+		Vector3(170, 0.08, -150), Vector3(240, 0.08, -160)]
+	riviere = Courbes.echantillonner_chaine(Courbes.chaine_lisse(pts), 16)
+	var berge := PackedVector3Array()
+	for p in riviere:
+		berge.append(p - Vector3.UP * 0.05)
+	Structures.objet(jeu, Structures.ruban(berge, 15.0, false), Structures.matiere(Color(0.85, 0.75, 0.55), 0.0, 1.0))
+	var eau := Structures.objet(jeu, Structures.ruban(riviere, 9.0, false),
+		Structures.shader(SHADER_RIVIERE, {"longueur": 60.0})) as GeometryInstance3D
+	eau.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+static func _distance_riviere(p: Vector3) -> float:
+	var proche := INF
+	for i in range(0, riviere.size(), 2):
+		proche = minf(proche, _sol(riviere[i]).distance_to(_sol(p)))
+	return proche
+
+
+# --- Fontaine : chaque jet d'eau est une parabole, donc une Bézier quadratique ---------------
+# Exactement le même calcul que la trajectoire du boulet (controle_parabole).
+
+static func _fontaine(jeu: Node3D, pc: Parcours) -> void:
+	var centre := _sol(pc.repere(0.0) * Vector3(-15.0, 0.0, 5.0))
+	var bassin := Courbes.echantillonner_bezier3(
+		[Vector3(5.2, 0, 0), Vector3(5.9, 0.5, 0), Vector3(5.6, 1.0, 0), Vector3(5.0, 0.9, 0)], 8)
+	bassin.append(Vector3(4.8, 0.4, 0))
+	Structures.objet(jeu, Structures.revolution(bassin, 32), Structures.matiere(CREME), centre, true)
+	var colonne := Courbes.echantillonner_bezier3(
+		[Vector3(1.0, 0, 0), Vector3(0.2, 1.2, 0), Vector3(0.7, 2.3, 0), Vector3(0.0, 2.8, 0)], 10)
+	Structures.objet(jeu, Structures.revolution(colonne, 16), Structures.matiere(CREME), centre, true)
+	var eau := Structures.shader(Ciel.SHADER_EAU, {"repetition": 4.0, "vitesse": 1.6})
+	var nappe := CylinderMesh.new()
+	nappe.top_radius = 5.0
+	nappe.bottom_radius = 5.0
+	nappe.height = 0.05
+	Structures.objet(jeu, nappe, eau, centre + Vector3.UP * 0.7)
+	var g := Balistique.G
+	for k in 12:
+		var a := TAU * k / 12.0
+		var dehors := Vector3(cos(a), 0.0, sin(a))
+		# Grands jets depuis le sommet, petits jets depuis le bord du bassin vers le centre
+		var p0 := centre + Vector3.UP * 2.8
+		var v := dehors * 2.3 + Vector3.UP * 4.0
+		if k % 2 == 1:
+			p0 = centre + dehors * 4.8 + Vector3.UP * 0.9
+			v = -dehors * 2.6 + Vector3.UP * 5.5
+		var duree := Balistique.temps_de_vol(p0, v, 0.75)
+		var ctrl := Courbes.controle_parabole(p0, v, g, duree)
+		var jet := Structures.objet(jeu, Structures.balayer(Courbes.echantillonner_bezier2(ctrl, 16), 0.08, 6, 0.12), eau) as GeometryInstance3D
+		jet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_montrer_controles(jeu, ctrl, Color(0.5, 0.85, 1.0))

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1e1b4b">
+<title>Canon et courbes : jouer</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1e1b4b; touch-action: none; overscroll-behavior: none; }
+  iframe { position: fixed; inset: 0; width: 100vw; height: 100dvh; border: 0; display: block; }
+  #accueil { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    padding: 24px; text-align: center; color: #fdf2e9; font-family: system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 120%, #fb923c 0%, #db2777 28%, #4c1d95 58%, #1e1b4b 85%); }
+  #accueil h1 { margin: 0; font-size: clamp(34px, 8vw, 72px); letter-spacing: -.02em; }
+  #accueil p { margin: 0; max-width: 560px; font-size: clamp(16px, 3.6vw, 20px); line-height: 1.45; opacity: .9; }
+  #accueil button { font: 700 22px system-ui, sans-serif; color: #1e1b4b; background: #fde68a; border: 0; border-radius: 99px; padding: 16px 40px; cursor: pointer;
+    box-shadow: 0 14px 34px -10px #000a; }
+  #accueil svg { width: min(520px, 88vw); height: auto; }
+  .tourner { display: none; font-size: 15px !important; opacity: .75 !important; }
+  @media (orientation: portrait) and (max-width: 900px) { .tourner { display: block; } }
+  #plein { position: fixed; right: 12px; top: 12px; z-index: 1; font: 600 14px system-ui, sans-serif; color: #fff; background: #0006; border: 1px solid #fff4;
+    border-radius: 99px; padding: 8px 14px; cursor: pointer; display: none; }
+</style>
+</head>
+<body>
+<div id="accueil">
+  <svg viewBox="0 -125 520 290" aria-hidden="true">
+    <path d="M20 150 Q260 -110 500 150" fill="none" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M20 150 L260 -110 L500 150" fill="none" stroke="#fff6" stroke-width="2" stroke-dasharray="6 8"/>
+    <circle cx="20" cy="150" r="7" fill="#fff"/><circle cx="260" cy="-110" r="7" fill="#fff"/><circle cx="500" cy="150" r="7" fill="#fff"/>
+    <circle r="10" fill="#f472b6"><animateMotion dur="2.6s" repeatCount="indefinite" path="M20 150 Q260 -110 500 150"/></circle>
+  </svg>
+  <h1>Canon &amp; courbes</h1>
+  <p>Un tour de wagon sur un rail en courbes de Bézier : vise, tire, enchaîne les cibles.</p>
+  <p>Ordinateur : souris pour viser, clic pour tirer, clic droit pour ralentir.<br>Téléphone : glisse pour viser, touche pour tirer.</p>
+  <p class="tourner">Tourne ton téléphone à l'horizontale pour mieux voir.</p>
+  <button id="go">Jouer</button>
+</div>
+<button id="plein">Plein écran</button>
+<iframe id="jeu" title="Canon et courbes" allow="autoplay; fullscreen"></iframe>
+<script>
+  const jeu = document.getElementById("jeu"), plein = document.getElementById("plein");
+  const peutPleinEcran = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  function pleinEcran() {
+    const e = document.documentElement;
+    const f = e.requestFullscreen || e.webkitRequestFullscreen;
+    if (f && !document.fullscreenElement) {
+      const p = f.call(e, { navigationUI: "hide" });
+      if (p && p.then) p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {})).catch(() => {});
+    }
+  }
+  document.getElementById("go").addEventListener("click", () => {
+    pleinEcran();
+    document.getElementById("accueil").remove();
+    jeu.src = "../jeu/index.html";
+    jeu.addEventListener("load", () => jeu.focus(), { once: true });
+    if (peutPleinEcran) plein.style.display = "block";
+  });
+  plein.addEventListener("click", () => { pleinEcran(); jeu.focus(); });
+  document.addEventListener("fullscreenchange", () => { plein.style.display = document.fullscreenElement || !peutPleinEcran ? "none" : "block"; });
+</script>
+</body>
+</html>
