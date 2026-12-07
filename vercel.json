@@ -1,5 +1,13 @@
 {
   "redirects": [
-    { "source": "/jouer", "destination": "/presentation/jouer/", "permanent": false }
+    { "source": "/jeu", "destination": "/jeu/", "permanent": false },
+    { "source": "/presentation/jouer", "destination": "/jouer/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/", "destination": "/presentation/vulgarise.html" },
+    { "source": "/jouer", "destination": "/presentation/jouer/index.html" },
+    { "source": "/jouer/", "destination": "/presentation/jouer/index.html" },
+    { "source": "/jeu/", "destination": "/presentation/jeu/index.html" },
+    { "source": "/:chemin*", "destination": "/presentation/:chemin*" }
   ]
 }
