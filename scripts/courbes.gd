@@ -65,3 +65,63 @@ static func serrer(pts: PackedVector3Array) -> Array[Vector3]:
 	res.append(pts[pts.size() - 1])
 	res.append(pts[pts.size() - 1])
 	return res
+
+
+# Bézier cubique : B(t) = (1-t)³ P0 + 3t(1-t)² P1 + 3t²(1-t) P2 + t³ P3
+static func bezier3(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, t: float) -> Vector3:
+	var u := 1.0 - t
+	return u * u * u * p0 + 3.0 * u * u * t * p1 + 3.0 * u * t * t * p2 + t * t * t * p3
+
+
+static func echantillonner_bezier3(ctrl: Array[Vector3], nb: int) -> PackedVector3Array:
+	var res := PackedVector3Array()
+	for i in nb + 1:
+		res.append(bezier3(ctrl[0], ctrl[1], ctrl[2], ctrl[3], float(i) / nb))
+	return res
+
+
+# Chaîne de Bézier cubiques qui passe par tous les points donnés.
+# Entre A = P[i] et B = P[i+1], les deux poignées valent
+#   A + (P[i+1] - P[i-1]) / 6     et     B - (P[i+2] - P[i]) / 6
+# Les poignées de part et d'autre d'un point sont alignées : la tangente est continue (raccord C1).
+# Résultat : 3n + 1 points de contrôle (P0 P1 P2 P3 = premier segment, P3 P4 P5 P6 = deuxième...).
+static func chaine_lisse(pts: Array[Vector3], fermee := false) -> Array[Vector3]:
+	var n := pts.size()
+	var nb := n if fermee else n - 1
+	var res: Array[Vector3] = []
+	for i in nb:
+		var a := pts[i]
+		var b := pts[(i + 1) % n]
+		var avant: Vector3 = pts[(i - 1 + n) % n] if (fermee or i > 0) else a
+		var apres: Vector3 = pts[(i + 2) % n] if (fermee or i + 2 < n) else b
+		res.append(a)
+		res.append(a + (b - avant) / 6.0)
+		res.append(b - (apres - a) / 6.0)
+	res.append(pts[nb % n])
+	return res
+
+
+# Échantillonne une chaîne de Bézier cubiques (3n + 1 points de contrôle), `pas` points par segment.
+static func echantillonner_chaine(ctrl: Array[Vector3], pas: int) -> PackedVector3Array:
+	var res := PackedVector3Array()
+	var nb := (ctrl.size() - 1) / 3
+	for s in nb:
+		for k in pas:
+			res.append(bezier3(ctrl[3 * s], ctrl[3 * s + 1], ctrl[3 * s + 2], ctrl[3 * s + 3], float(k) / pas))
+	res.append(ctrl[ctrl.size() - 1])
+	return res
+
+
+# Cercle de rayon r dans le plan XY, fait de 4 Bézier cubiques (un quart de cercle chacune).
+# Poignées tangentes de longueur 4/3 tan(pi/8) r ≈ 0,552 r : l'erreur est invisible à l'oeil.
+static func cercle(r: float) -> Array[Vector3]:
+	var k := r * 4.0 / 3.0 * tan(PI / 8.0)
+	var res: Array[Vector3] = []
+	for i in 4:
+		var a := PI / 2.0 * i
+		var b := a + PI / 2.0
+		res.append(Vector3(cos(a), sin(a), 0.0) * r)
+		res.append(Vector3(cos(a), sin(a), 0.0) * r + Vector3(-sin(a), cos(a), 0.0) * k)
+		res.append(Vector3(cos(b), sin(b), 0.0) * r - Vector3(-sin(b), cos(b), 0.0) * k)
+	res.append(res[0])
+	return res

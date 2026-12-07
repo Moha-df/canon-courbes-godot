@@ -30,3 +30,10 @@ func tracer(points: PackedVector3Array) -> void:
 	for p in points:
 		_im.surface_add_vertex(p)
 	_im.surface_end()
+
+
+func colorer(couleur: Color) -> void:
+	var mat := material_override as StandardMaterial3D
+	mat.albedo_color = couleur
+	if couleur.a < 1.0:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
